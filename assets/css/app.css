@@ -357,7 +357,7 @@ img{display:block;max-width:100%}
   border:1px solid var(--primary-line);
   border-radius:var(--r-btn);
   overflow:hidden;
-  font-size:calc(var(--cw,28) * .092vw);
+  font-size:clamp(5px,calc(var(--cw,28) * .42px),24px);
   line-height:1.25;
   color:var(--primary);
   display:flex;flex-direction:column;
@@ -859,3 +859,184 @@ img{display:block;max-width:100%}
 }
 .sheet__waite{font-size:12px;line-height:20px;color:var(--ink-3);text-align:center;margin-top:12px}
 
+/* ============================================================
+   v0.6 星月秘典 · 华丽梦幻浅紫视觉
+   仅覆盖表现层，不改变路由、抽牌、存储及离线逻辑
+   ============================================================ */
+:root{
+  --bg1:#FBF8FF;
+  --bg2:#EDE4F8;
+  --surface:rgba(255,253,255,.92);
+  --line:rgba(126,91,166,.2);
+  --line-soft:rgba(99,71,133,.1);
+  --primary:#8A65B5;
+  --primary-2:#B194D2;
+  --primary-deep:#51366F;
+  --primary-weak:#F2EAF9;
+  --primary-line:rgba(138,101,181,.34);
+  --gold:#B79258;
+  --gold-soft:#EBD7AF;
+  --ink:#40304F;
+  --ink-2:rgba(64,48,79,.65);
+  --ink-3:rgba(64,48,79,.4);
+  --r-card:20px;
+  --r-btn:14px;
+}
+body{
+  background:
+    radial-gradient(70% 70% at 15% 0%,rgba(193,166,224,.28),transparent 70%),
+    radial-gradient(65% 70% at 90% 100%,rgba(143,133,190,.22),transparent 68%),
+    #E8DFF1;
+}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid rgba(138,101,181,.55);outline-offset:3px}
+.screen{
+  background:
+    radial-gradient(80% 32% at 88% 0%,rgba(198,170,226,.43),transparent 72%),
+    radial-gradient(70% 38% at -12% 40%,rgba(224,201,241,.56),transparent 72%),
+    radial-gradient(90% 40% at 70% 108%,rgba(179,175,226,.3),transparent 70%),
+    linear-gradient(160deg,#FDFBFF 0%,#F6F0FC 44%,#EDE4F7 100%);
+}
+.screen::after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.28;
+  background-image:radial-gradient(rgba(117,84,150,.22) .55px,transparent .55px);
+  background-size:7px 7px;
+  -webkit-mask-image:linear-gradient(180deg,#000,transparent 55%);mask-image:linear-gradient(180deg,#000,transparent 55%);
+}
+.screen__head{padding-top:calc(env(safe-area-inset-top,0px) + 15px);min-height:64px}
+.screen__title{color:var(--primary-deep);letter-spacing:.13em}
+.screen__title--lg{font-size:32px;line-height:40px;letter-spacing:.08em}
+.screen__body{padding-bottom:calc(30px + env(safe-area-inset-bottom,0px))}
+.icon-btn{color:var(--primary-deep);background:rgba(255,255,255,.46);border:1px solid rgba(255,255,255,.68);box-shadow:0 4px 14px rgba(87,57,117,.06)}
+
+/* 首页品牌：星月牌匣图标 + 中英文字标 */
+.home__top{padding-top:calc(env(safe-area-inset-top,0px) + 30px);align-items:flex-start}
+.home__brand{display:flex;align-items:flex-start;gap:12px}
+.home__sigil{
+  width:48px;height:48px;flex:none;border-radius:15px;
+  box-shadow:0 8px 20px rgba(83,54,115,.2),0 0 0 1px rgba(255,255,255,.72);
+}
+.home__brandtext{padding-top:1px}
+.home__name{
+  font-family:var(--font-display);font-size:29px;line-height:32px;font-weight:700;letter-spacing:.14em;
+  background:linear-gradient(120deg,#4F356C,#8760AA 58%,#AC83BE);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.home__en{font-family:Georgia,"Times New Roman",serif;font-size:8px;line-height:12px;letter-spacing:.24em;color:var(--gold);margin-top:2px}
+.home__date{font-size:11px;line-height:17px;color:var(--ink-2);margin-top:4px;letter-spacing:.1em}
+
+/* 真正的缎带书签：从页顶垂下、燕尾收尾，点击时向上轻提 */
+.daily{position:relative;width:72px;height:112px;margin:-26px -2px 0 12px;border-radius:0;animation:floaty 4.2s ease-in-out infinite}
+.daily__halo{inset:4px -5px 8px;border-radius:45%;background:radial-gradient(ellipse,rgba(183,148,215,.38),rgba(183,148,215,0) 70%);animation:haloBreath 4.2s ease-in-out infinite}
+.daily__orb{
+  inset:3px 12px auto;width:48px;height:48px;border-radius:50%;
+  background:radial-gradient(circle at 34% 26%,#FFF 0%,rgba(255,255,255,.7) 18%,rgba(213,191,234,.42) 52%,rgba(126,90,164,.16) 100%);
+  border:1px solid rgba(255,248,228,.8);
+  box-shadow:0 8px 22px rgba(100,69,137,.2),inset 0 1px 0 #fff;
+}
+.daily__orb::after{inset:6px;border-color:rgba(255,255,255,.5)}
+.daily__stick{left:50%;top:0;width:72px;height:118px;margin:0;transform:translateX(-50%) rotate(3deg);transform-origin:50% 0;z-index:2;animation:stickSway 5s ease-in-out infinite;filter:drop-shadow(0 8px 8px rgba(75,46,106,.22))}
+@keyframes stickSway{0%,100%{transform:translateX(-50%) rotate(2deg)}50%{transform:translateX(-50%) rotate(-2deg)}}
+.daily.is-pull .daily__stick{animation:stickPull .46s var(--ease) forwards}
+@keyframes stickPull{0%{transform:translateX(-50%) rotate(2deg) translateY(0)}45%{transform:translateX(-50%) rotate(0) translateY(-18px)}100%{transform:translateX(-50%) rotate(2deg) translateY(0)}}
+
+/* 中央牌堆：两张错位底牌、柔光星轨与立体投影 */
+.home__center{padding-bottom:5vh}
+.home__deckwrap{position:relative;isolation:isolate;animation:deckFloat 5.2s ease-in-out infinite}
+.home__deckwrap::before,.home__deckwrap::after{
+  content:"";position:absolute;inset:2px;border-radius:18px;z-index:-1;
+  background:linear-gradient(145deg,#DCCBEF,#9D7DBE);border:1px solid rgba(239,216,171,.8);
+  box-shadow:0 14px 28px rgba(87,56,118,.12);
+}
+.home__deckwrap::before{transform:translate(-10px,5px) rotate(-6deg);opacity:.62}
+.home__deckwrap::after{transform:translate(10px,5px) rotate(6deg);opacity:.78}
+.home__deck{
+  position:relative;z-index:1;width:54vw;max-width:208px;border-radius:18px;
+  filter:drop-shadow(0 22px 25px rgba(81,51,113,.28));
+}
+.home__deck::after{
+  content:"";position:absolute;inset:-24px -30px;border:1px solid rgba(177,145,203,.2);border-radius:50%;
+  transform:rotate(-18deg);pointer-events:none;
+}
+.home__deck .tarot{border-radius:18px}
+.home__deck:active{transform:scale(.975)}
+.home__label{position:relative;margin-top:32px;font-family:var(--font-display);font-size:13px;color:var(--primary-deep);letter-spacing:.18em}
+.home__label::before,.home__label::after{content:"✦";font-family:serif;font-size:8px;color:var(--gold);position:absolute;top:3px}
+.home__label::before{left:-20px}.home__label::after{right:-20px}
+
+/* 牌背：珠光、浅紫珐琅与描金层次，缩略牌也保持清晰 */
+.tarot--back{
+  border-color:rgba(240,217,165,.88);
+  background:
+    radial-gradient(circle at 50% 45%,rgba(255,247,222,.28),transparent 27%),
+    radial-gradient(circle at 20% 8%,rgba(255,255,255,.55),transparent 32%),
+    linear-gradient(145deg,#D8C4EC 0%,#B499D1 40%,#8866A9 74%,#765493 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 0 22px rgba(74,42,103,.15);
+}
+.tarot--waite{border-color:rgba(177,142,195,.42);box-shadow:inset 0 0 0 2px rgba(255,248,230,.48)}
+.rcard__card{background:linear-gradient(145deg,#F3E8FA,#D6BEE7 55%,#F8F0FD);border-color:rgba(185,146,88,.35)}
+
+/* 轻盈但不寡淡的导航与内容容器 */
+.tabbar{
+  background:linear-gradient(180deg,rgba(255,253,255,.88),rgba(250,246,253,.97));
+  border-top-color:rgba(147,112,177,.13);
+  box-shadow:0 -12px 30px rgba(92,61,122,.06);
+}
+.tabbar::before{background:linear-gradient(90deg,transparent,rgba(190,154,101,.52),rgba(153,119,187,.5),transparent)}
+.tabbar__item{height:60px;font-size:10px;color:rgba(70,48,91,.38);gap:3px}
+.tabbar__item svg{width:21px;height:21px;position:relative;z-index:1}
+.tabbar__item.is-on{color:var(--primary-deep)}
+.tabbar__item.is-on::before{
+  content:"";position:absolute;top:5px;width:44px;height:32px;border-radius:16px;
+  background:linear-gradient(135deg,rgba(228,211,242,.8),rgba(240,228,248,.45));
+  border:1px solid rgba(255,255,255,.7);
+}
+.tabbar__item.is-on::after{bottom:4px;width:15px;height:2px;background:linear-gradient(90deg,var(--gold),var(--primary))}
+.screen__body>.list{
+  margin-top:10px;padding:2px 14px;border:1px solid rgba(255,255,255,.72);border-radius:18px;
+  background:rgba(255,253,255,.56);box-shadow:0 10px 28px rgba(84,55,112,.06),inset 0 1px 0 #fff;
+}
+.list__row{min-height:68px;border-bottom-color:rgba(105,73,137,.09)}
+.list__icon{color:var(--primary-deep)}
+.list__title{color:var(--ink)}
+.list__meta{color:var(--ink-3)}
+.field,.search{background:rgba(255,253,255,.76);border-color:rgba(138,101,181,.2);box-shadow:inset 0 1px 0 #fff,0 6px 18px rgba(84,55,112,.04)}
+.field:focus-within{border-color:rgba(185,146,88,.55);box-shadow:0 0 0 3px rgba(185,146,88,.09)}
+.btn-solid{
+  background:linear-gradient(135deg,#B99BD4 0%,#8E68B1 52%,#73538F 100%);
+  border:1px solid rgba(239,216,171,.58);
+  box-shadow:0 12px 26px rgba(92,57,124,.25),inset 0 1px 0 rgba(255,255,255,.45);
+}
+.btn-oracle{background:linear-gradient(135deg,#C2A5DB,#8E68B1 52%,#79558F)}
+.rcard,.section--synthesis{
+  border-color:rgba(169,132,190,.22);
+  background:radial-gradient(120% 90% at 100% 0%,rgba(197,165,220,.19),transparent 58%),linear-gradient(180deg,#FFFEFE,#FAF5FD);
+  box-shadow:0 16px 34px rgba(75,46,99,.1),inset 0 1px 0 #fff;
+}
+.rcard::before{background:linear-gradient(90deg,transparent,#D4B578,transparent)}
+.rcard__slot{border-radius:6px;background:#F4EBF9}
+.rcard__adv{background:linear-gradient(135deg,rgba(211,184,230,.22),rgba(237,215,180,.13));border-color:rgba(180,142,193,.2)}
+.sheet{
+  background:radial-gradient(120% 50% at 100% 0%,rgba(194,161,220,.34),transparent 62%),radial-gradient(100% 46% at 0% 100%,rgba(194,179,225,.25),transparent 58%),linear-gradient(180deg,#FDF9FF,#EFE5F7);
+  box-shadow:-18px 0 44px rgba(75,46,99,.2);
+}
+.splash-page{background:radial-gradient(130% 70% at 80% -8%,rgba(185,148,215,.3),transparent 60%),radial-gradient(110% 60% at 8% 108%,rgba(183,171,218,.28),transparent 55%),linear-gradient(180deg,#FCF9FF,#EBDFF5)}
+.splash__name{background:linear-gradient(120deg,#51366F,#946BAE 55%,#B18BBD);-webkit-background-clip:text;background-clip:text}
+.slot__box{background:radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.88),rgba(250,245,253,.54) 60%,rgba(232,219,243,.56));border-color:rgba(151,111,183,.36)}
+
+/* 桌面访问时呈现为精致的随身牌匣；手机保持全屏 */
+@media (min-width:600px){
+  #app{left:50%;right:auto;width:430px;transform:translateX(-50%);box-shadow:0 0 0 1px rgba(255,255,255,.65),0 24px 80px rgba(59,38,78,.24)}
+  .home__deck{width:208px}
+  .sheet{right:calc((100vw - 430px)/2);width:348px}
+  .splash-page{left:50%;right:auto;width:430px;transform:translateX(-50%)}
+  .splash-page.is-out{transform:translateX(-50%) scale(1.03)}
+}
+@media (max-height:700px){
+  .home__top{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
+  .home__deck{width:44vw;max-width:166px}
+  .home__label{margin-top:24px}
+  .daily{margin-top:-20px;transform:scale(.9);transform-origin:top right}
+}
+@media (prefers-reduced-motion:reduce){
+  .dream__dot,.dream__glow,.dream__arc,.dream__spark,.daily,.daily__stick,.daily__halo,.home__deckwrap{animation:none!important}
+}

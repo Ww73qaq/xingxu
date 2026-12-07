@@ -36,17 +36,23 @@
   var STAR4 = '<svg class="star4" viewBox="0 0 24 24" aria-hidden="true">' +
     '<path d="M12 1.6 13.9 10.1 22.4 12 13.9 13.9 12 22.4 10.1 13.9 1.6 12 10.1 10.1z" fill="currentColor"/></svg>';
 
-  /* 寺庙求签的长竹签：圆头、竹节与刻星，无文字 */
-  var DAILY_STICK = '<svg viewBox="0 0 32 112" aria-hidden="true">' +
-    '<defs><linearGradient id="dailyBamboo" x1="0" y1="0" x2="1" y2="1">' +
-      '<stop offset="0" stop-color="#FFF8DF"/><stop offset=".42" stop-color="#EAD8AD"/>' +
-      '<stop offset=".72" stop-color="#D6B98B"/><stop offset="1" stop-color="#B89470"/></linearGradient></defs>' +
-    '<path d="M8.5 8Q16 1 23.5 8L25 101Q16 108 7 101z" fill="url(#dailyBamboo)" stroke="#8A68B7" stroke-width="1.2"/>' +
-    '<path d="M11 10 9.8 96" stroke="#FFFDF2" stroke-width="2.2" stroke-linecap="round" opacity=".72"/>' +
-    '<path d="M8.2 30Q16 33 24 30M7.8 58Q16 61 24.4 58M7.4 85Q16 88 24.7 85" fill="none" stroke="#9E7B62" stroke-width="1.5" opacity=".72"/>' +
-    '<path d="M16 36 17.4 41.2 22.6 42.6 17.4 44 16 49.2 14.6 44 9.4 42.6 14.6 41.2z" fill="#8A68B7"/>' +
-    '<path d="M12.5 69h7M12 73h8M12.5 77h7" stroke="#8A68B7" stroke-width="1.1" stroke-linecap="round" opacity=".72"/>' +
-    '<circle cx="16" cy="16" r="2.2" fill="none" stroke="#8A68B7" stroke-width="1.1"/>' +
+  /* 每日一签：从页顶垂下的缎带书签，月相、星芒与燕尾缺一不可 */
+  var DAILY_STICK = '<svg viewBox="0 0 72 118" aria-hidden="true">' +
+    '<defs><linearGradient id="dailyRibbon" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="#F4EBFF"/><stop offset=".45" stop-color="#C8B1E8"/>' +
+      '<stop offset="1" stop-color="#9270BA"/></linearGradient>' +
+      '<linearGradient id="dailyFoil" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="#FFF4D4"/><stop offset=".5" stop-color="#D9B877"/>' +
+      '<stop offset="1" stop-color="#FFF0C4"/></linearGradient></defs>' +
+    '<path d="M15 4h42v96L36 88 15 100z" fill="url(#dailyRibbon)" stroke="url(#dailyFoil)" stroke-width="1.4"/>' +
+    '<path d="M20 5h32v87L36 82 20 92z" fill="none" stroke="#FFF8E7" stroke-width=".65" opacity=".8"/>' +
+    '<path d="M23 7v70M49 7v70" stroke="#FFF" stroke-width="2" opacity=".2"/>' +
+    '<circle cx="36" cy="29" r="12" fill="#6F518F" fill-opacity=".18" stroke="url(#dailyFoil)" stroke-width=".8"/>' +
+    '<path d="M39 19a11 11 0 1 0 0 20 9 9 0 0 1 0-20z" fill="#FFF6DA"/>' +
+    '<path d="M33 20l1.2 5.8L40 27l-5.8 1.2L33 34l-1.2-5.8L26 27l5.8-1.2z" fill="url(#dailyFoil)"/>' +
+    '<path d="M27 52h18M30 56h12" stroke="#FFF7E3" stroke-width=".7" opacity=".75"/>' +
+    '<text x="36" y="72" text-anchor="middle" fill="#FFF9EB" font-size="10" font-family="serif" letter-spacing="3">今日</text>' +
+    '<circle cx="36" cy="8" r="2" fill="#FFF8E4"/>' +
     '</svg>';
 
   /* 梦幻背景层：星点 + 光晕 + 细星轨，纯装饰 */
@@ -177,8 +183,12 @@
         '<div class="dream">' + dreamLayer('home') + '</div>' +
         '<div class="home__top">' +
           '<div class="home__brand">' +
-            '<div class="home__name">夜牌</div>' +
-            '<div class="home__date">' + (d.getMonth() + 1) + '月' + d.getDate() + '日 · ' + WD[d.getDay()] + '</div>' +
+            '<img class="home__sigil" src="assets/icon.svg" alt="" width="48" height="48">' +
+            '<div class="home__brandtext">' +
+              '<div class="home__name">夜牌</div>' +
+              '<div class="home__en">NOCTURNE TAROT</div>' +
+              '<div class="home__date">' + (d.getMonth() + 1) + '月' + d.getDate() + '日 · ' + WD[d.getDay()] + '</div>' +
+            '</div>' +
           '</div>' +
           '<button class="daily" id="dailyBtn" aria-label="每日一签">' +
             '<span class="daily__halo"></span>' +

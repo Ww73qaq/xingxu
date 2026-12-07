@@ -1,10 +1,12 @@
 /* 离线缓存：首次联网加载后，断网也能完整使用 */
-var CACHE = 'yepai-v6';
+var CACHE = 'yepai-v8';
 var ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './assets/icon.svg',
+  './assets/icon-192.png',
+  './assets/icon-512.png',
   './assets/css/app.css',
   './assets/js/icons.js',
   './assets/js/data/cards.js',
