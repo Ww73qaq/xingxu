@@ -1,4 +1,4 @@
-/* 夜牌 · 主程序 */
+/* 星叙 · 主程序 */
 (function () {
   var app = document.getElementById('app');
   var scrim = document.getElementById('scrim');
@@ -37,63 +37,93 @@
   var STAR4 = '<svg class="star4" viewBox="0 0 24 24" aria-hidden="true">' +
     '<path d="M12 1.6 13.9 10.1 22.4 12 13.9 13.9 12 22.4 10.1 13.9 1.6 12 10.1 10.1z" fill="currentColor"/></svg>';
 
-  /* 每日一签：从页顶垂下的缎带书签，月相、星芒与燕尾缺一不可 */
-  var DAILY_STICK = '<svg viewBox="0 0 72 118" aria-hidden="true">' +
-    '<defs><linearGradient id="dailyRibbon" x1="0" y1="0" x2="1" y2="1">' +
-      '<stop offset="0" stop-color="#F4EBFF"/><stop offset=".45" stop-color="#C8B1E8"/>' +
-      '<stop offset="1" stop-color="#9270BA"/></linearGradient>' +
+  /* 每日一签：从页顶垂下的祈福书签，月相、星芒、燕尾与流苏缺一不可 */
+  var DAILY_STICK = '<svg viewBox="0 0 72 150" aria-hidden="true">' +
+    '<defs>' +
+      '<linearGradient id="dailyRibbon" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#E7D9FA"/>' +
+        '<stop offset="1" stop-color="#C9B2EA"/></linearGradient>' +
       '<linearGradient id="dailyFoil" x1="0" y1="0" x2="1" y2="1">' +
-      '<stop offset="0" stop-color="#FFF4D4"/><stop offset=".5" stop-color="#D9B877"/>' +
-      '<stop offset="1" stop-color="#FFF0C4"/></linearGradient></defs>' +
-    '<path d="M15 4h42v96L36 88 15 100z" fill="url(#dailyRibbon)" stroke="url(#dailyFoil)" stroke-width="1.4"/>' +
-    '<path d="M20 5h32v87L36 82 20 92z" fill="none" stroke="#FFF8E7" stroke-width=".65" opacity=".8"/>' +
-    '<path d="M23 7v70M49 7v70" stroke="#FFF" stroke-width="2" opacity=".2"/>' +
-    '<circle cx="36" cy="29" r="12" fill="#6F518F" fill-opacity=".18" stroke="url(#dailyFoil)" stroke-width=".8"/>' +
-    '<path d="M39 19a11 11 0 1 0 0 20 9 9 0 0 1 0-20z" fill="#FFF6DA"/>' +
+        '<stop offset="0" stop-color="#FFF4D6"/><stop offset=".5" stop-color="#D9B673"/>' +
+        '<stop offset="1" stop-color="#F4DFA9"/></linearGradient>' +
+      '<linearGradient id="dailyTassel" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="#F6E2AE"/><stop offset="1" stop-color="#C9A25E"/></linearGradient>' +
+    '</defs>' +
+    '<path d="M15 4h42v96L36 88 15 100z" fill="url(#dailyRibbon)" stroke="url(#dailyFoil)" stroke-width="1.5"/>' +
+    '<path d="M20 5h32v87L36 82 20 92z" fill="none" stroke="#FFFFFF" stroke-width=".7" opacity=".9"/>' +
+    '<path d="M23 7v70M49 7v70" stroke="#fff" stroke-width="2" opacity=".35"/>' +
+    '<circle cx="36" cy="29" r="12.5" fill="#FFFFFF" fill-opacity=".6" stroke="url(#dailyFoil)" stroke-width=".9"/>' +
+    '<path d="M39 19a11 11 0 1 0 0 20 9 9 0 0 1 0-20z" fill="#B79AD8"/>' +
     '<path d="M33 20l1.2 5.8L40 27l-5.8 1.2L33 34l-1.2-5.8L26 27l5.8-1.2z" fill="url(#dailyFoil)"/>' +
-    '<path d="M27 52h18M30 56h12" stroke="#FFF7E3" stroke-width=".7" opacity=".75"/>' +
-    '<text x="36" y="72" text-anchor="middle" fill="#FFF9EB" font-size="10" font-family="serif" letter-spacing="3">今日</text>' +
-    '<circle cx="36" cy="8" r="2" fill="#FFF8E4"/>' +
+    '<path d="M27 52h18M30 56h12" stroke="url(#dailyFoil)" stroke-width=".8"/>' +
+    '<text x="36" y="72" text-anchor="middle" fill="#7E5CA8" font-size="10" font-family="serif" letter-spacing="3">今日</text>' +
+    '<circle cx="36" cy="8" r="2" fill="url(#dailyFoil)"/>' +
+    '<g class="daily__tassel">' +
+      '<path d="M36 88v13" stroke="url(#dailyFoil)" stroke-width="1.2" stroke-linecap="round"/>' +
+      '<circle cx="36" cy="103" r="3.2" fill="url(#dailyFoil)"/>' +
+      '<path d="M31.5 106h9l2 26h-13z" fill="url(#dailyTassel)"/>' +
+      '<path d="M34 108v22M36 108v23M38 108v22" stroke="#FFF6DC" stroke-width=".6" opacity=".75"/>' +
+    '</g>' +
     '</svg>';
 
-  /* 签筒：七根竹签插在筒里，摇签时整筒晃动、竹签互相磕碰 */
+  /* 签筒：七枚祈福书签插在描金签筒里，摇签时整筒晃动、书签互相磕碰 */
   var LOT_SVG = (function () {
     var defs = '<defs>' +
       '<linearGradient id="lotJar" x1="0" y1="0" x2="1" y2="0">' +
-        '<stop offset="0" stop-color="#E9D5AA"/><stop offset=".34" stop-color="#FFF6DF"/>' +
-        '<stop offset=".7" stop-color="#E4CB9A"/><stop offset="1" stop-color="#C4A172"/></linearGradient>' +
-      '<linearGradient id="lotStick" x1="0" y1="0" x2="1" y2="0">' +
-        '<stop offset="0" stop-color="#FFF9E6"/><stop offset=".6" stop-color="#EDD9AC"/><stop offset="1" stop-color="#D0B07E"/></linearGradient>' +
+        '<stop offset="0" stop-color="#F1E4C6"/><stop offset=".3" stop-color="#FFFDF4"/>' +
+        '<stop offset=".68" stop-color="#F3E7CB"/><stop offset="1" stop-color="#D8BE8E"/></linearGradient>' +
       '<linearGradient id="lotBand" x1="0" y1="0" x2="1" y2="0">' +
-        '<stop offset="0" stop-color="#DCCBEC"/><stop offset=".5" stop-color="#B497D3"/><stop offset="1" stop-color="#8C6BAD"/></linearGradient>' +
+        '<stop offset="0" stop-color="#E4D7F6"/><stop offset=".5" stop-color="#C1A9E4"/><stop offset="1" stop-color="#9A79C4"/></linearGradient>' +
+      '<linearGradient id="lotTag" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#EDE2FB"/><stop offset="1" stop-color="#D4C0F0"/></linearGradient>' +
+      '<linearGradient id="lotFoil" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0" stop-color="#FFF4D6"/><stop offset=".5" stop-color="#D9B673"/><stop offset="1" stop-color="#F4DFA9"/></linearGradient>' +
       '</defs>';
-    var sticks = '';
-    [[54, 26, -15], [63, 16, -9], [72, 22, -4], [80, 12, 1], [89, 20, 6], [97, 15, 11], [106, 27, 16]].forEach(function (s, i) {
-      sticks += '<g class="lot__s" style="--a:' + s[2] + 'deg;--d:' + (i * 0.21).toFixed(2) + 's">' +
-        '<rect x="' + (s[0] - 4.5) + '" y="' + s[1] + '" width="9" height="' + (132 - s[1]) + '" rx="4.5" fill="url(#lotStick)" stroke="#B48F61" stroke-width=".6"/>' +
-        '<path d="M' + (s[0] - 2) + ' ' + (s[1] + 15) + 'h4" stroke="#8A68B7" stroke-width="1" stroke-linecap="round" opacity=".7"/>' +
+    var tags = '';
+    [[62, 30, -15], [71, 18, -9], [81, 24, -4], [90, 12, 1], [99, 22, 6], [108, 16, 11], [118, 30, 16]].forEach(function (s, i) {
+      var x = s[0], y = s[1], hh = 138 - s[1];
+      tags += '<g class="lot__s" style="--a:' + s[2] + 'deg;--d:' + (i * 0.21).toFixed(2) + 's">' +
+        '<path d="M' + x + ' ' + (y - 12) + 'v8" stroke="url(#lotFoil)" stroke-width="1.1" stroke-linecap="round"/>' +
+        '<circle cx="' + x + '" cy="' + (y - 13) + '" r="2.1" fill="url(#lotFoil)"/>' +
+        '<rect x="' + (x - 5.5) + '" y="' + y + '" width="11" height="' + hh + '" rx="5.5" fill="url(#lotTag)" stroke="url(#lotFoil)" stroke-width="1"/>' +
+        '<circle cx="' + x + '" cy="' + (y + 7) + '" r="1.9" fill="#FFFDF6" stroke="url(#lotFoil)" stroke-width=".8"/>' +
+        '<path d="M' + x + ' ' + (y + 20) + 'l1.1 3.4 3.4 1.1-3.4 1.1-1.1 3.4-1.1-3.4-3.4-1.1 3.4-1.1z" fill="#9A79C4"/>' +
+        '<path d="M' + (x - 3) + ' ' + (y + 34) + 'h6M' + (x - 2) + ' ' + (y + 38) + 'h4" stroke="url(#lotFoil)" stroke-width=".8" stroke-linecap="round"/>' +
         '</g>';
     });
-    return '<svg viewBox="0 0 160 180" aria-hidden="true">' + defs +
-      '<ellipse cx="80" cy="165" rx="50" ry="7" fill="#5B3C78" opacity=".14"/>' +
-      '<ellipse cx="80" cy="78" rx="40" ry="8" fill="#5E3F7C" opacity=".3"/>' +
-      '<g class="lot__sticks">' + sticks + '</g>' +
+    return '<svg viewBox="0 0 180 200" aria-hidden="true">' + defs +
+      '<ellipse cx="90" cy="186" rx="56" ry="8" fill="#5B3C78" opacity=".13"/>' +
+      '<ellipse cx="90" cy="92" rx="46" ry="9" fill="#6A4A8C" opacity=".26"/>' +
+      '<g class="lot__sticks">' + tags + '</g>' +
       '<g class="lot__jar">' +
-        '<path d="M40 78A40 8 0 0 0 120 78L115 156Q80 170 45 156Z" fill="url(#lotJar)" stroke="#A98560" stroke-width="1"/>' +
-        '<path d="M41.6 100A39 8 0 0 0 118.4 100L117.1 123A38 8 0 0 1 42.9 123Z" fill="url(#lotBand)"/>' +
-        '<path d="M41.6 100A39 8 0 0 0 118.4 100M42.9 123A38 8 0 0 0 117.1 123" fill="none" stroke="#F0D9A5" stroke-width=".9"/>' +
-        '<path d="M80 108l2.3 8 8 2.3-8 2.3-2.3 8-2.3-8-8-2.3 8-2.3z" fill="#FFF3D0"/>' +
-        '<path d="M51 90 53 150" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".5"/>' +
+        '<path d="M44 92A46 9 0 0 0 136 92L130 176Q90 192 50 176Z" fill="url(#lotJar)" stroke="url(#lotFoil)" stroke-width="1.2"/>' +
+        '<path d="M44 92A46 9 0 0 0 136 92" fill="none" stroke="url(#lotFoil)" stroke-width="2.4"/>' +
+        '<path d="M45.8 116A45 8.6 0 0 0 134.2 116L132.6 142A44 8.4 0 0 1 47.4 142Z" fill="url(#lotBand)"/>' +
+        '<path d="M45.8 116A45 8.6 0 0 0 134.2 116M47.4 142A44 8.4 0 0 0 132.6 142" fill="none" stroke="url(#lotFoil)" stroke-width="1.1"/>' +
+        '<path d="M62 128c4-5 10-5 13 0M105 128c3-5 9-5 13 0" fill="none" stroke="#FFF6DC" stroke-width=".9" stroke-linecap="round" opacity=".85"/>' +
+        '<path d="M90 120l2.6 8.6 8.6 2.6-8.6 2.6-2.6 8.6-2.6-8.6-8.6-2.6 8.6-2.6z" fill="#FFF6DC"/>' +
+        '<path d="M50 176Q90 192 130 176" fill="none" stroke="url(#lotFoil)" stroke-width="2"/>' +
+        '<path d="M56 104 58 168" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".55"/>' +
       '</g></svg>';
   })();
 
-  /* 被抽中的那一根：摇完签后从筒口升起、倾倒、掉落在签筒前 */
-  var LOT_PICK = '<svg viewBox="0 0 14 108" aria-hidden="true">' +
-    '<defs><linearGradient id="lotPick" x1="0" y1="0" x2="1" y2="0">' +
-      '<stop offset="0" stop-color="#FFF9E6"/><stop offset=".6" stop-color="#EDD9AC"/><stop offset="1" stop-color="#D0B07E"/></linearGradient></defs>' +
-    '<rect x="1" y="1" width="12" height="106" rx="6" fill="url(#lotPick)" stroke="#B48F61" stroke-width=".7"/>' +
-    '<path d="M4.5 14h5M4.5 19h5" stroke="#8A68B7" stroke-width="1.1" stroke-linecap="round" opacity=".75"/>' +
-    '<path d="M7 28l1.4 4.2 4.2 1.4-4.2 1.4L7 39.2 5.6 35 1.4 33.6l4.2-1.4z" fill="#8A68B7"/>' +
+  /* 被抽中的那一枚：摇完签后从筒口升起、倾倒、掉落在签筒前 */
+  var LOT_PICK = '<svg viewBox="0 0 28 124" aria-hidden="true">' +
+    '<defs>' +
+      '<linearGradient id="lotPick" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#EDE2FB"/><stop offset="1" stop-color="#D4C0F0"/></linearGradient>' +
+      '<linearGradient id="lotPickFoil" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0" stop-color="#FFF4D6"/><stop offset=".5" stop-color="#D9B673"/><stop offset="1" stop-color="#F4DFA9"/></linearGradient>' +
+    '</defs>' +
+    '<path d="M14 2v10" stroke="url(#lotPickFoil)" stroke-width="1.4" stroke-linecap="round"/>' +
+    '<circle cx="14" cy="4" r="2.6" fill="url(#lotPickFoil)"/>' +
+    '<rect x="2" y="10" width="24" height="112" rx="8" fill="url(#lotPick)" stroke="url(#lotPickFoil)" stroke-width="1.4"/>' +
+    '<rect x="5" y="13" width="18" height="106" rx="6" fill="none" stroke="#FFFFFF" stroke-width=".7" opacity=".9"/>' +
+    '<circle cx="14" cy="20" r="3" fill="#FFFDF6" stroke="url(#lotPickFoil)" stroke-width="1"/>' +
+    '<path d="M16.5 32a9 9 0 1 0 0 18 7.4 7.4 0 0 1 0-18z" fill="#B79AD8"/>' +
+    '<path d="M11 35l1.3 4.2 4.2 1.3-4.2 1.3L11 46l-1.3-4.2L5.5 40.5l4.2-1.3z" fill="url(#lotPickFoil)"/>' +
+    '<path d="M8 62h12M9.5 66h9" stroke="url(#lotPickFoil)" stroke-width="1" stroke-linecap="round"/>' +
+    '<path d="M9 100h10M10 104h8M11 108h6" stroke="#B79AD8" stroke-width=".9" stroke-linecap="round" opacity=".8"/>' +
     '</svg>';
 
   /* ---------- 复制 ---------- */
@@ -276,8 +306,8 @@
           '<div class="home__brand">' +
             '<img class="home__sigil" src="assets/icon.svg" alt="" width="48" height="48">' +
             '<div class="home__brandtext">' +
-              '<div class="home__name">夜牌</div>' +
-              '<div class="home__en">NOCTURNE TAROT</div>' +
+              '<div class="home__name">星叙</div>' +
+              '<div class="home__en">XINGXU TAROT</div>' +
               '<div class="home__date">' + (d.getMonth() + 1) + '月' + d.getDate() + '日 · ' + WD[d.getDay()] + '</div>' +
             '</div>' +
           '</div>' +
@@ -403,7 +433,7 @@
     sheetBody.querySelector('#lotReplay').addEventListener('click', shake);
     copyBtn.addEventListener('click', function () {
       copyText([
-        '夜牌 · 每日一签 ' + d.key,
+        '星叙 · 每日一签 ' + d.key,
         c.name + ' · ' + (d.reversed ? '逆位' : '正位'),
         c.kw.join(' / '),
         '韦特原版：' + waiteLine(c),
@@ -985,7 +1015,7 @@
     var blob = new Blob([data], { type: 'application/json' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = '夜牌备份-' + new Date().toISOString().slice(0, 10) + '.json';
+    a.download = '星叙备份-' + new Date().toISOString().slice(0, 10) + '.json';
     a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 3000);
     toast('已导出');
@@ -1312,10 +1342,10 @@
         '<div class="splash__card">' +
           Face.flip(star, { cw: 36, skin: 'symbol', tag: false }) +
         '</div>' +
-        '<div class="splash__name">夜牌</div>' +
+        '<div class="splash__name">星叙</div>' +
         '<div class="splash__orn">' + STAR4 + '</div>' +
-        '<div class="splash__tag">夜色之下 · 一副随身的塔罗</div>' +
-        '<button class="btn-solid splash__enter" id="splashEnter">进入夜牌</button>' +
+        '<div class="splash__tag">星轨之间 · 一副随身的塔罗</div>' +
+        '<button class="btn-solid splash__enter" id="splashEnter">进入星叙</button>' +
       '</div>'
     );
     setTimeout(function () {

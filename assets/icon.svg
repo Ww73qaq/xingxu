@@ -1,47 +1,52 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
     <linearGradient id="bg" x1="64" y1="40" x2="448" y2="472" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#F8F1FF"/>
-      <stop offset=".46" stop-color="#CDB7E8"/>
-      <stop offset="1" stop-color="#8664AE"/>
+      <stop stop-color="#FFFFFF"/>
+      <stop offset=".5" stop-color="#F6EEFF"/>
+      <stop offset="1" stop-color="#E3D3F8"/>
     </linearGradient>
     <linearGradient id="card" x1="164" y1="114" x2="355" y2="399" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#8663AE"/>
-      <stop offset=".5" stop-color="#63447F"/>
-      <stop offset="1" stop-color="#402A60"/>
+      <stop stop-color="#FFFFFF"/>
+      <stop offset=".55" stop-color="#F7F0FF"/>
+      <stop offset="1" stop-color="#E7D9FA"/>
     </linearGradient>
     <linearGradient id="foil" x1="126" y1="100" x2="383" y2="408" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#FFF6D9"/>
-      <stop offset=".48" stop-color="#D8B779"/>
-      <stop offset="1" stop-color="#FFF0C4"/>
+      <stop stop-color="#FFF4D6"/>
+      <stop offset=".48" stop-color="#D9B673"/>
+      <stop offset="1" stop-color="#F4DFA9"/>
+    </linearGradient>
+    <linearGradient id="lilac" x1="176" y1="128" x2="338" y2="392" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#DCCAF5"/>
+      <stop offset="1" stop-color="#A583CE"/>
     </linearGradient>
     <radialGradient id="halo">
-      <stop stop-color="#FFF9E7" stop-opacity=".9"/>
-      <stop offset="1" stop-color="#FFF9E7" stop-opacity="0"/>
+      <stop stop-color="#FFFFFF" stop-opacity=".95"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
     </radialGradient>
     <filter id="shadow" x="-40%" y="-30%" width="180%" height="180%">
-      <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#3E255D" flood-opacity=".28"/>
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#8A68B7" flood-opacity=".26"/>
     </filter>
   </defs>
   <rect x="18" y="18" width="476" height="476" rx="116" fill="url(#bg)"/>
-  <rect x="33" y="33" width="446" height="446" rx="103" fill="none" stroke="#FFF9ED" stroke-opacity=".8" stroke-width="3"/>
-  <circle cx="256" cy="244" r="177" fill="url(#halo)" opacity=".46"/>
-  <g fill="none" stroke="url(#foil)" stroke-width="3" opacity=".75">
+  <rect x="20" y="20" width="472" height="472" rx="114" fill="none" stroke="#E8D3A6" stroke-opacity=".95" stroke-width="4"/>
+  <rect x="36" y="36" width="440" height="440" rx="100" fill="none" stroke="#FFFFFF" stroke-opacity=".95" stroke-width="3"/>
+  <circle cx="256" cy="244" r="182" fill="url(#halo)" opacity=".95"/>
+  <g fill="none" stroke="url(#foil)" stroke-width="3" opacity=".85">
     <circle cx="256" cy="252" r="154" stroke-dasharray="2 13"/>
     <path d="M103 178c-35 72-24 156 27 214M409 178c35 72 24 156-27 214"/>
     <path d="M132 140l-20-19M380 140l20-19M118 371l-18 20M394 371l18 20"/>
   </g>
   <g filter="url(#shadow)">
     <rect x="139" y="102" width="234" height="316" rx="35" fill="url(#card)" stroke="url(#foil)" stroke-width="5"/>
-    <rect x="153" y="116" width="206" height="288" rx="27" fill="none" stroke="#FFF1C8" stroke-opacity=".66" stroke-width="2"/>
+    <rect x="153" y="116" width="206" height="288" rx="27" fill="none" stroke="url(#lilac)" stroke-opacity=".5" stroke-width="2"/>
     <path d="M174 160v-16h16M338 160v-16h-16M174 360v16h16M338 360v16h-16" fill="none" stroke="url(#foil)" stroke-width="3" stroke-linecap="round"/>
     <ellipse cx="256" cy="256" rx="76" ry="102" fill="none" stroke="url(#foil)" stroke-width="2.5"/>
-    <ellipse cx="256" cy="256" rx="64" ry="88" fill="none" stroke="#FFF3D0" stroke-opacity=".48" stroke-width="1.5" stroke-dasharray="3 8"/>
-    <path d="M277 181a78 78 0 1 0 0 150 64 64 0 0 1 0-150z" fill="#FFF5D8"/>
-    <path d="M244 184l13 57 58 13-58 13-13 58-13-58-58-13 58-13z" fill="url(#foil)" stroke="#FFF8E6" stroke-width="2"/>
-    <circle cx="244" cy="254" r="9" fill="#FFF9E8"/>
+    <ellipse cx="256" cy="256" rx="64" ry="88" fill="none" stroke="#BFA6E0" stroke-opacity=".7" stroke-width="1.5" stroke-dasharray="3 8"/>
+    <path d="M277 181a78 78 0 1 0 0 150 64 64 0 0 1 0-150z" fill="url(#lilac)"/>
+    <path d="M244 184l13 57 58 13-58 13-13 58-13-58-58-13 58-13z" fill="url(#foil)" stroke="#FFFDF6" stroke-width="2"/>
+    <circle cx="244" cy="254" r="9" fill="#FFFDF6"/>
   </g>
-  <g fill="#FFF8DF">
+  <g fill="#E2C489">
     <path d="M107 89l5 17 17 5-17 5-5 17-5-17-17-5 17-5z"/>
     <path d="M404 333l4 14 14 4-14 4-4 14-4-14-14-4 14-4z"/>
     <circle cx="399" cy="100" r="6"/>

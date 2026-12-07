@@ -101,7 +101,7 @@
       };
     },
     importAll: function (obj) {
-      if (!obj || obj.app !== 'yepai') throw new Error('不是夜牌的备份文件');
+      if (!obj || obj.app !== 'yepai') throw new Error('不是星叙的备份文件');
       if (obj.settings) write('settings', Object.assign({}, DEF, obj.settings));
       if (Array.isArray(obj.records)) write('records', obj.records);
       if (Array.isArray(obj.spreads)) write('spreads', obj.spreads);
