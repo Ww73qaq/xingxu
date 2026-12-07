@@ -31,6 +31,39 @@
   }
   var WD = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 
+  /* ---------- 梦幻装饰 ---------- */
+  /* 四角星：用在书签、角标、分隔线上 */
+  var STAR4 = '<svg class="star4" viewBox="0 0 24 24" aria-hidden="true">' +
+    '<path d="M12 1.6 13.9 10.1 22.4 12 13.9 13.9 12 22.4 10.1 13.9 1.6 12 10.1 10.1z" fill="currentColor"/></svg>';
+
+  /* 梦幻背景层：星点 + 光晕 + 细星轨，纯装饰 */
+  function dreamLayer(kind) {
+    var s = '';
+    var n = kind === 'home' ? 22 : 14;
+    for (var i = 0; i < n; i++) {
+      var x = (Math.random() * 100).toFixed(1);
+      var y = (Math.random() * 100).toFixed(1);
+      var sz = (1 + Math.random() * 2.4).toFixed(1);
+      var dl = (Math.random() * 5).toFixed(2);
+      var du = (3.2 + Math.random() * 3.4).toFixed(1);
+      s += '<i class="dream__dot" style="left:' + x + '%;top:' + y + '%;width:' + sz + 'px;height:' + sz +
+        'px;animation-delay:' + dl + 's;animation-duration:' + du + 's"></i>';
+    }
+    s += '<i class="dream__glow dream__glow--a"></i>';
+    s += '<i class="dream__glow dream__glow--b"></i>';
+    s += '<i class="dream__glow dream__glow--c"></i>';
+    s += '<svg class="dream__arc" viewBox="0 0 400 400" aria-hidden="true">' +
+      '<circle cx="200" cy="200" r="168" fill="none" stroke="currentColor" stroke-width=".6" stroke-dasharray="1 7"/>' +
+      '<circle cx="200" cy="200" r="128" fill="none" stroke="currentColor" stroke-width=".5" stroke-dasharray="1 11"/>' +
+      '</svg>';
+    if (kind === 'home') {
+      s += '<i class="dream__spark dream__spark--1">' + STAR4 + '</i>';
+      s += '<i class="dream__spark dream__spark--2">' + STAR4 + '</i>';
+      s += '<i class="dream__spark dream__spark--3">' + STAR4 + '</i>';
+    }
+    return s;
+  }
+
   /* ---------- 抽屉 ---------- */
   function openSheet(html) {
     sheetBody.innerHTML = html;
@@ -128,17 +161,17 @@
     var node = h(
       '<div class="screen">' +
       '<div class="home">' +
+        '<div class="dream">' + dreamLayer('home') + '</div>' +
         '<div class="home__top">' +
           '<div class="home__brand">' +
             '<div class="home__name">夜牌</div>' +
             '<div class="home__date">' + (d.getMonth() + 1) + '月' + d.getDate() + '日 · ' + WD[d.getDay()] + '</div>' +
           '</div>' +
-          '<div class="daily-entry">' +
-            '<button class="daily-fab" id="dailyBtn" aria-label="每日一签">' +
-              icon('bookmark') +
-            '</button>' +
-            '<span class="daily-fab__label">每日一签</span>' +
-          '</div>' +
+          '<button class="daily" id="dailyBtn" aria-label="每日一签">' +
+            '<span class="daily__halo"></span>' +
+            '<span class="daily__orb"></span>' +
+            '<span class="daily__ribbon"><span class="daily__ribbon-in">' + STAR4 + '</span></span>' +
+          '</button>' +
         '</div>' +
         '<div class="home__center">' +
           '<div class="home__deckwrap">' +
@@ -151,7 +184,11 @@
       '</div>'
     );
     node.querySelector('#deckBtn').addEventListener('click', function () { push(screenSpreads()); });
-    node.querySelector('#dailyBtn').addEventListener('click', openDaily);
+    node.querySelector('#dailyBtn').addEventListener('click', function () {
+      var b = node.querySelector('#dailyBtn');
+      b.classList.add('is-pull');
+      setTimeout(function () { b.classList.remove('is-pull'); openDaily(); }, 420);
+    });
     bindTabs(node);
     return node;
   }
@@ -162,6 +199,7 @@
     var r = READINGS[c.id];
     var txt = d.reversed ? r.rev : r.up;
     openSheet(
+      '<div class="dream">' + dreamLayer('page') + '</div>' +
       '<div class="sheet__grab"></div>' +
       '<div class="sheet__title">' + d.key + ' · 每日一签</div>' +
       '<div class="sheet__card">' +
@@ -170,6 +208,7 @@
       '<div class="sheet__name">' + c.name + (d.reversed ? ' · 逆位' : '') + '</div>' +
       '<div class="sheet__kw">' + c.kw.map(function (k) { return '<span>' + k + '</span>'; }).join('') + '</div>' +
       '<div class="sheet__waite"><span class="wtag">韦特原版</span>' + esc(waiteLine(c)) + '</div>' +
+      '<div class="orn"><i></i>' + STAR4 + '<i></i></div>' +
       '<div class="sheet__text">' + txt + '</div>' +
       '<div class="sheet__note">今日已抽，明日再来</div>'
     );
@@ -221,7 +260,10 @@
 
   /* ---------- 抽牌 ---------- */
   function screenDraw(spread, question) {
-    var count = spread.kind === 'free' ? (spread.count || 3) : 0;
+    var isFree = spread.kind === 'free';
+    var count = isFree ? (spread.count || 3) : 0;
+    var gap = 0.5;
+    var size = 0.26;
     var node = h(
       '<div class="screen">' +
       '<div class="draw-head">' +
@@ -231,10 +273,16 @@
       '</div>' +
       '<div class="draw-q"><label class="field">' + icon('hand') +
         '<input id="q" type="text" placeholder="想问什么（可留空）" maxlength="60"></label></div>' +
-      (spread.kind === 'free'
-        ? '<div class="stepper"><span>张数</span><button id="minus">−</button>' +
-          '<span class="stepper__n" id="cnt">' + count + '</span><button id="plus">＋</button>' +
-          '<span style="color:var(--ink-3)">最多 10 张</span></div>'
+      (isFree
+        ? '<div class="stepper"><span>张数</span><button id="minus" aria-label="减少">−</button>' +
+          '<span class="stepper__n" id="cnt">' + count + '</span><button id="plus" aria-label="增加">＋</button>' +
+          '<span class="stepper__max">最多 10 张</span></div>' +
+          '<div class="tuners">' +
+            '<label class="tuner"><span>间距</span>' +
+            '<input id="gap" type="range" min="0" max="100" value="50" aria-label="牌位间距"></label>' +
+            '<label class="tuner"><span>大小</span>' +
+            '<input id="size" type="range" min="12" max="60" value="26" aria-label="牌面大小"></label>' +
+          '</div>'
         : '') +
       '<div class="stage" id="stage"></div>' +
       '<div class="deck-wrap" id="deckWrap"><div class="deck-strip" id="deckStrip"></div></div>' +
@@ -248,7 +296,7 @@
     if (question) qInput.value = question;
 
     function boot(c) {
-      var slots = Spreads.layout(spread, c);
+      var slots = Spreads.layout(spread, c, gap, size);
       Draw.start({
         stage: node.querySelector('#stage'),
         wrap: node.querySelector('#deckWrap'),
@@ -257,8 +305,17 @@
         btn: node.querySelector('#toResult'),
         spread: spread,
         slots: slots,
-        draggable: spread.kind === 'free',
+        draggable: isFree,
+        gap: gap,
+        size: size,
         question: qInput.value.trim(),
+        onLayout: function () {
+          var inf = Draw.info();
+          if (!inf) return;
+          size = inf.size;
+          var sEl = node.querySelector('#size');
+          if (sEl) sEl.value = Math.round(inf.size * 100);
+        },
         onDone: function (picked) {
           var rec = {
             id: 'r' + Date.now().toString(36),
@@ -271,7 +328,7 @@
                 label: p.label, meaning: p.meaning,
                 cardId: picked[i].cardId, reversed: picked[i].reversed
               };
-              if (spread.kind === 'free') { s.x = p.x; s.y = p.y; }
+              if (isFree) { s.x = p.x; s.y = p.y; s.w = p.w; }
               return s;
             })
           };
@@ -279,17 +336,34 @@
           replaceTop(screenResult(rec));
         }
       });
+      var info = Draw.info();
+      if (info && isFree) {
+        gap = info.gap;
+        size = info.size;
+        node.querySelector('#gap').value = Math.round(info.gap * 100);
+        node.querySelector('#size').value = Math.round(info.size * 100);
+      }
     }
     boot(count);
 
-    if (spread.kind === 'free') {
+    if (isFree) {
       var n = count;
       var cntEl = node.querySelector('#cnt');
       node.querySelector('#plus').addEventListener('click', function () {
-        n = Math.min(10, n + 1); cntEl.textContent = n; boot(n);
+        if (n >= 10) { toast('最多 10 张'); return; }
+        n = n + 1; cntEl.textContent = n; boot(n);
       });
       node.querySelector('#minus').addEventListener('click', function () {
-        n = Math.max(1, n - 1); cntEl.textContent = n; boot(n);
+        if (n <= 1) { toast('至少 1 张'); return; }
+        n = n - 1; cntEl.textContent = n; boot(n);
+      });
+      node.querySelector('#gap').addEventListener('input', function (e) {
+        gap = (+e.target.value) / 100;
+        Draw.setGap(gap);
+      });
+      node.querySelector('#size').addEventListener('input', function (e) {
+        size = (+e.target.value) / 100;
+        Draw.setSize(size);
       });
     }
 
@@ -339,6 +413,7 @@
 
     var node = h(
       '<div class="screen">' +
+      '<div class="dream">' + dreamLayer('page') + '</div>' +
       '<div class="screen__head">' +
         '<button class="icon-btn" data-back aria-label="返回">' + icon('back') + '</button>' +
         '<div class="screen__title">解读</div>' +
@@ -351,7 +426,8 @@
         '</div>' +
         '<div class="result__list">' + body + '</div>' +
         (rec.slots.length > 1
-          ? '<div class="section"><div class="section__title">整体气韵</div>' +
+          ? '<div class="section"><div class="orn"><i></i>' + STAR4 + '<i></i></div>' +
+            '<div class="section__title">整体气韵</div>' +
             '<div class="section__body">' + synthesis(cards) + '</div>' +
             '<div class="quote">牌面只描述倾向，不替你决定。</div></div>'
           : '') +
@@ -914,21 +990,19 @@
     var star = CARD_BY_ID['a17']; /* 星星：开屏翻出的第一张牌 */
     var node = h(
       '<div class="splash-page" id="splashPage">' +
-        '<div class="splash__stars">' +
-          (function () {
-            var s = '';
-            for (var i = 0; i < 26; i++) {
-              s += '<i class="splash__star" style="left:' + (Math.random() * 100).toFixed(1) +
-                '%;top:' + (Math.random() * 58).toFixed(1) +
-                '%;animation-delay:' + (Math.random() * 3).toFixed(2) + 's"></i>';
-            }
-            return s;
-          })() +
+        '<div class="dream dream--splash">' + dreamLayer('splash') + '</div>' +
+        '<div class="splash__ring" aria-hidden="true">' +
+          '<svg viewBox="0 0 240 240">' +
+            '<circle cx="120" cy="120" r="112" fill="none" stroke="currentColor" stroke-width=".7" stroke-dasharray="2 8"/>' +
+            '<circle cx="120" cy="120" r="96" fill="none" stroke="currentColor" stroke-width=".5" stroke-dasharray="1 6"/>' +
+            '<path d="M120 8v10M120 222v10M8 120h10M222 120h10" stroke="currentColor" stroke-width=".8"/>' +
+          '</svg>' +
         '</div>' +
         '<div class="splash__card">' +
           Face.flip(star, { cw: 36, skin: 'symbol' }) +
         '</div>' +
         '<div class="splash__name">夜牌</div>' +
+        '<div class="splash__orn">' + STAR4 + '</div>' +
         '<div class="splash__tag">夜色之下 · 一副随身的塔罗</div>' +
         '<button class="btn-solid splash__enter" id="splashEnter">进入夜牌</button>' +
       '</div>'

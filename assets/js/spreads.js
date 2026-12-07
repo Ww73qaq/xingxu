@@ -43,21 +43,37 @@
     }
   ];
 
-  function freeLayout(n) {
-    n = Math.max(1, Math.min(10, n || 3));
-    var cols = n <= 3 ? n : (n <= 6 ? 3 : 5);
+  /* 无牌阵初始摆放：gap 0~1 控制牌位间距，size 为单张宽度（相对舞台宽）
+     与 draw.js 的间距重排共用同一套算法 */
+  function gridPositions(n, gap) {
+    var cols = n <= 3 ? n : (n <= 8 ? 3 : 4);
     var rows = Math.ceil(n / cols);
-    var w = Math.min(0.42, 0.86 / cols);
+    var gx = 14 + 24 * gap;   /* 间距 0 → 14%，1 → 38% */
+    var gy = 16 + 20 * gap;
     var out = [];
     for (var i = 0; i < n; i++) {
       var r = Math.floor(i / cols);
       var c = i % cols;
       var inRow = Math.min(cols, n - r * cols);
-      var x = inRow === 1 ? 50 : 18 + 64 * (c / (inRow - 1));
-      var y = rows === 1 ? 50 : 16 + 68 * (r / (rows - 1));
-      out.push({ label: '', meaning: '', x: x, y: y, w: w });
+      var x = inRow === 1 ? 50 : 50 - gx + 2 * gx * (c / (inRow - 1));
+      var y = rows === 1 ? 50 : 50 - gy + 2 * gy * (r / (rows - 1));
+      out.push({
+        x: Math.round(Math.max(12, Math.min(88, x)) * 10) / 10,
+        y: Math.round(Math.max(14, Math.min(86, y)) * 10) / 10
+      });
     }
     return out;
+  }
+
+  function freeLayout(n, gap, size) {
+    n = Math.max(1, Math.min(10, n || 3));
+    gap = gap == null ? 0.5 : gap;
+    var cols = n <= 3 ? n : (n <= 8 ? 3 : 4);
+    /* 初始宽度：按列数收窄，10 张时不至于互相压住；真实尺寸由 draw.js 按舞台再自适应 */
+    var w = size || Math.min(0.4, 0.62 / cols);
+    return gridPositions(n, gap).map(function (p) {
+      return { label: '', meaning: '', x: p.x, y: p.y, w: w };
+    });
   }
 
   var TPL = [
@@ -67,6 +83,7 @@
 
   window.Spreads = {
     presets: function () { return PRESETS.slice(); },
+    grid: gridPositions,
     byId: function (id) {
       var hit = PRESETS.filter(function (p) { return p.id === id; })[0];
       if (hit) return hit;
@@ -75,9 +92,9 @@
     all: function () {
       return PRESETS.concat(window.Store.customSpreads());
     },
-    layout: function (spread, count) {
+    layout: function (spread, count, gap, size) {
       if (!spread) return [];
-      if (spread.kind === 'free') return freeLayout(count || spread.count || 3);
+      if (spread.kind === 'free') return freeLayout(count || spread.count || 3, gap, size);
       if (spread.kind === 'custom') {
         return spread.layout.map(function (p) {
           return { label: p.label || '牌位', meaning: p.meaning || '', x: p.x, y: p.y, w: p.w || 0.22 };

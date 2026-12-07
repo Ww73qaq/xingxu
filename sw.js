@@ -1,5 +1,5 @@
 /* 离线缓存：首次联网加载后，断网也能完整使用 */
-var CACHE = 'yepai-v4';
+var CACHE = 'yepai-v5';
 var ASSETS = [
   './',
   './index.html',
