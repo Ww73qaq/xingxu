@@ -36,6 +36,19 @@
   var STAR4 = '<svg class="star4" viewBox="0 0 24 24" aria-hidden="true">' +
     '<path d="M12 1.6 13.9 10.1 22.4 12 13.9 13.9 12 22.4 10.1 13.9 1.6 12 10.1 10.1z" fill="currentColor"/></svg>';
 
+  /* 寺庙求签的长竹签：圆头、竹节与刻星，无文字 */
+  var DAILY_STICK = '<svg viewBox="0 0 32 112" aria-hidden="true">' +
+    '<defs><linearGradient id="dailyBamboo" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="#FFF8DF"/><stop offset=".42" stop-color="#EAD8AD"/>' +
+      '<stop offset=".72" stop-color="#D6B98B"/><stop offset="1" stop-color="#B89470"/></linearGradient></defs>' +
+    '<path d="M8.5 8Q16 1 23.5 8L25 101Q16 108 7 101z" fill="url(#dailyBamboo)" stroke="#8A68B7" stroke-width="1.2"/>' +
+    '<path d="M11 10 9.8 96" stroke="#FFFDF2" stroke-width="2.2" stroke-linecap="round" opacity=".72"/>' +
+    '<path d="M8.2 30Q16 33 24 30M7.8 58Q16 61 24.4 58M7.4 85Q16 88 24.7 85" fill="none" stroke="#9E7B62" stroke-width="1.5" opacity=".72"/>' +
+    '<path d="M16 36 17.4 41.2 22.6 42.6 17.4 44 16 49.2 14.6 44 9.4 42.6 14.6 41.2z" fill="#8A68B7"/>' +
+    '<path d="M12.5 69h7M12 73h8M12.5 77h7" stroke="#8A68B7" stroke-width="1.1" stroke-linecap="round" opacity=".72"/>' +
+    '<circle cx="16" cy="16" r="2.2" fill="none" stroke="#8A68B7" stroke-width="1.1"/>' +
+    '</svg>';
+
   /* 梦幻背景层：星点 + 光晕 + 细星轨，纯装饰 */
   function dreamLayer(kind) {
     var s = '';
@@ -170,7 +183,7 @@
           '<button class="daily" id="dailyBtn" aria-label="每日一签">' +
             '<span class="daily__halo"></span>' +
             '<span class="daily__orb"></span>' +
-            '<span class="daily__ribbon"><span class="daily__ribbon-in">' + STAR4 + '</span></span>' +
+            '<span class="daily__stick">' + DAILY_STICK + '</span>' +
           '</button>' +
         '</div>' +
         '<div class="home__center">' +
@@ -272,7 +285,7 @@
         '<button class="icon-btn icon-btn--right" id="reset" aria-label="重来">' + icon('refresh') + '</button>' +
       '</div>' +
       '<div class="draw-q"><label class="field">' + icon('hand') +
-        '<input id="q" type="text" placeholder="想问什么（可留空）" maxlength="60"></label></div>' +
+        '<textarea id="q" rows="1" placeholder="心中所想的问题（可留空，不限字数）"></textarea></label></div>' +
       (isFree
         ? '<div class="stepper"><span>张数</span><button id="minus" aria-label="减少">−</button>' +
           '<span class="stepper__n" id="cnt">' + count + '</span><button id="plus" aria-label="增加">＋</button>' +
@@ -287,13 +300,21 @@
       '<div class="stage" id="stage"></div>' +
       '<div class="deck-wrap" id="deckWrap"><div class="deck-strip" id="deckStrip"></div></div>' +
       '<div class="draw-foot"><span class="draw-foot__hint" id="hint"></span>' +
-        '<button class="btn-text" id="toResult" hidden></button></div>' +
+        '<button class="btn-oracle" id="toResult" aria-label="查看解牌" hidden>' +
+          '<span class="btn-oracle__icon">' + icon('sparkle') + '</span><span>查看解牌</span>' +
+          '<span class="btn-oracle__arrow">' + icon('chevron') + '</span></button></div>' +
       '</div>'
     );
     bindHead(node);
 
     var qInput = node.querySelector('#q');
     if (question) qInput.value = question;
+    function growQuestion() {
+      qInput.style.height = 'auto';
+      qInput.style.height = Math.min(qInput.scrollHeight, 132) + 'px';
+    }
+    qInput.addEventListener('input', growQuestion);
+    requestAnimationFrame(growQuestion);
 
     function boot(c) {
       var slots = Spreads.layout(spread, c, gap, size);
@@ -396,19 +417,29 @@
       var r = READINGS[c.id];
       var txt = s.reversed ? r.rev : r.up;
       var adv = s.reversed ? r.advRev : r.advUp;
-      return '<div class="rcard">' +
-        '<div class="rcard__card">' +
-          Face.flip(c, { cw: cw, reversed: s.reversed, skin: skin, up: true }) +
+      return '<article class="rcard">' +
+        '<div class="rcard__head">' +
+          '<span class="rcard__index">' + String(i + 1).padStart(2, '0') + '</span>' +
+          '<span class="rcard__slot">' + esc(s.label || '自由牌位') + '</span>' +
+          '<span class="rcard__star">' + STAR4 + '</span>' +
         '</div>' +
-        '<div class="rcard__body">' +
-          (s.label ? '<div class="rcard__slot">' + esc(s.label) + '</div>' : '') +
-          '<div class="rcard__name">' + c.name +
-            (s.reversed ? '<span class="rcard__rev">逆位</span>' : '') + '</div>' +
-          '<div class="rcard__kw">' + c.kw.map(function (k) { return '<span>' + k + '</span>'; }).join('') + '</div>' +
-          '<div class="rcard__text">' + txt + '</div>' +
-          '<div class="rcard__adv">' + adv + '</div>' +
-          '<div class="rcard__feed"><span class="wtag">韦特原版</span>' + esc(waiteLine(c)) + '</div>' +
-        '</div></div>';
+        '<div class="rcard__main">' +
+          '<div class="rcard__card">' +
+            Face.flip(c, { cw: cw, reversed: s.reversed, skin: skin, up: true }) +
+          '</div>' +
+          '<div class="rcard__identity">' +
+            '<div class="rcard__name">' + c.name +
+              (s.reversed ? '<span class="rcard__rev">逆位</span>' : '<span class="rcard__upright">正位</span>') + '</div>' +
+            '<div class="rcard__en">' + esc(c.en || '') + '</div>' +
+            '<div class="rcard__kw">' + c.kw.map(function (k) { return '<span>' + esc(k) + '</span>'; }).join('') + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="rcard__feed"><span class="wtag">韦特原版</span><span>' + esc(waiteLine(c)) + '</span></div>' +
+        '<div class="rcard__reading">' +
+          '<div class="rcard__caption">' + STAR4 + '<span>牌意</span></div>' +
+          '<p>' + txt + '</p></div>' +
+        '<div class="rcard__adv"><span>给你的建议</span><p>' + adv + '</p></div>' +
+        '</article>';
     }).join('');
 
     var node = h(
@@ -423,10 +454,11 @@
           '<div class="result__spread">' + esc(rec.spreadName) + '</div>' +
           '<div class="result__q">' + (rec.question ? esc(rec.question) : '此刻的处境') + '</div>' +
           '<div class="result__meta">' + fmt(rec.ts) + ' · ' + rec.slots.length + ' 张</div>' +
+          '<div class="result__orn">' + STAR4 + '</div>' +
         '</div>' +
         '<div class="result__list">' + body + '</div>' +
         (rec.slots.length > 1
-          ? '<div class="section"><div class="orn"><i></i>' + STAR4 + '<i></i></div>' +
+          ? '<div class="section section--synthesis"><div class="orn"><i></i>' + STAR4 + '<i></i></div>' +
             '<div class="section__title">整体气韵</div>' +
             '<div class="section__body">' + synthesis(cards) + '</div>' +
             '<div class="quote">牌面只描述倾向，不替你决定。</div></div>'
@@ -464,9 +496,10 @@
 
   /* ---------- 记录 ---------- */
   function recThumbs(rec) {
+    var skin = Store.settings().skin;
     return rec.slots.slice(0, 3).map(function (s) {
       var c = CARD_BY_ID[s.cardId];
-      return Face.mini(c);
+      return Face.mini(c, { skin: skin, reversed: s.reversed });
     }).join('');
   }
 
@@ -838,8 +871,10 @@
     return node;
   }
 
-  /* ---------- 牌阵编辑器 ---------- */
+  /* ---------- 牌阵编辑器：与无牌阵共用 Draw 画布 ---------- */
   function screenEditor(sp) {
+    var layout = sp.layout.map(function (p) { return Object.assign({}, p); });
+    var gap = typeof sp.gap === 'number' ? sp.gap : 0.5;
     var node = h(
       '<div class="screen">' +
       '<div class="screen__head">' +
@@ -847,69 +882,41 @@
         '<div class="screen__title">编辑牌阵</div>' +
         '<button class="icon-btn icon-btn--right" id="rename" aria-label="改名">' + icon('edit') + '</button>' +
       '</div>' +
-      '<div class="screen__body" style="overflow:hidden">' +
-        '<div class="hint-line" style="margin-bottom:10px">拖动牌位调整位置，点一下改名字。</div>' +
-        '<div class="editor-stage" id="cv"></div>' +
+      '<div class="editor-tip"><span class="editor-tip__star">' + STAR4 + '</span>' +
+        '<span>按住拖动牌位 · 点牌修改含义 · 右下角把手单张缩放</span></div>' +
+      '<div class="tuners">' +
+        '<label class="tuner"><span>间距</span>' +
+          '<input id="gap" type="range" min="0" max="100" value="' + Math.round(gap * 100) + '" aria-label="牌位间距"></label>' +
+        '<label class="tuner"><span>大小</span>' +
+          '<input id="size" type="range" min="12" max="60" value="22" aria-label="牌面大小"></label>' +
       '</div>' +
+      '<div class="stage editor-stage" id="cv"></div>' +
       '<div class="editor-foot">' +
-        '<button class="btn-text" id="add">＋ 加牌位</button>' +
-        '<button class="btn-solid" id="save">保存</button>' +
+        '<button class="editor-add" id="add">' + icon('plus') + '<span>牌位</span>' +
+          '<small id="editorCount">' + layout.length + ' / 12</small></button>' +
+        '<button class="btn-solid" id="save">保存牌阵</button>' +
       '</div></div>'
     );
     bindHead(node);
 
-    var cv = node.querySelector('#cv');
-    var layout = sp.layout.slice();
-
-    function draw() {
-      cv.innerHTML = layout.map(function (p, i) {
-        return '<div class="slot" data-i="' + i + '" style="left:' + p.x + '%;top:' + p.y + '%;width:' + (p.w * 100) + '%">' +
-          '<div class="slot__box"></div><div class="slot__label">' + esc(p.label || '牌位') + '</div></div>';
-      }).join('');
-      bindDrag();
+    function syncUI() {
+      var inf = Draw.info();
+      if (!inf) return;
+      node.querySelector('#size').value = Math.round(inf.size * 100);
+      node.querySelector('#gap').value = Math.round(inf.gap * 100);
+      node.querySelector('#editorCount').textContent = layout.length + ' / 12';
     }
 
-    function bindDrag() {
-      cv.querySelectorAll('.slot').forEach(function (el) {
-        var i = +el.dataset.i;
-        var dragging = false;
-        var moved = false;
-        var sx = 0, sy = 0;
-
-        el.addEventListener('pointerdown', function (e) {
-          dragging = true;
-          moved = false;
-          sx = e.clientX; sy = e.clientY;
-          try { el.setPointerCapture(e.pointerId); } catch (err) {}
-          el.classList.add('is-drag');
-        });
-
-        el.addEventListener('pointermove', function (e) {
-          if (!dragging) return;
-          if (Math.abs(e.clientX - sx) > 4 || Math.abs(e.clientY - sy) > 4) moved = true;
-          if (!moved) return;
-          var r = cv.getBoundingClientRect();
-          var x = Math.max(8, Math.min(92, ((e.clientX - r.left) / r.width) * 100));
-          var y = Math.max(12, Math.min(88, ((e.clientY - r.top) / r.height) * 100));
-          layout[i].x = Math.round(x * 10) / 10;
-          layout[i].y = Math.round(y * 10) / 10;
-          el.style.left = layout[i].x + '%';
-          el.style.top = layout[i].y + '%';
-        });
-
-        function end() {
-          dragging = false;
-          el.classList.remove('is-drag');
-        }
-        el.addEventListener('pointerup', end);
-        el.addEventListener('pointercancel', end);
-
-        el.addEventListener('click', function () {
-          if (moved) { moved = false; return; }
-          editSlot(i);
-        });
-      });
-    }
+    Draw.start({
+      stage: node.querySelector('#cv'),
+      mode: 'edit',
+      draggable: true,
+      slots: layout,
+      gap: gap,
+      onSlotTap: editSlot,
+      onLayout: syncUI
+    });
+    syncUI();
 
     function editSlot(i) {
       var p = layout[i];
@@ -927,24 +934,38 @@
         p.label = sheetBody.querySelector('#sl').value.trim() || '牌位';
         p.meaning = sheetBody.querySelector('#sm').value.trim();
         closeSheet();
-        draw();
+        Draw.refresh();
       });
       sheetBody.querySelector('#del').addEventListener('click', function () {
         if (layout.length <= 1) { toast('至少留一个牌位'); return; }
         layout.splice(i, 1);
         closeSheet();
-        draw();
+        Draw.refresh();
+        syncUI();
       });
     }
 
     node.querySelector('#add').addEventListener('click', function () {
       if (layout.length >= 12) { toast('最多 12 个牌位'); return; }
       var n = layout.length;
+      var pos = Spreads.grid(n + 1, gap)[n];
+      var inf = Draw.info();
       layout.push({
         label: '牌位 ' + (n + 1), meaning: '',
-        x: 30 + (n % 3) * 20, y: 40 + (n % 2) * 20, w: 0.22
+        x: pos.x, y: pos.y, w: inf ? inf.size : 0.22
       });
-      draw();
+      Draw.refresh();
+      syncUI();
+    });
+
+    node.querySelector('#gap').addEventListener('input', function (e) {
+      gap = (+e.target.value) / 100;
+      Draw.setGap(gap);
+      syncUI();
+    });
+    node.querySelector('#size').addEventListener('input', function (e) {
+      Draw.setSize((+e.target.value) / 100);
+      syncUI();
     });
 
     node.querySelector('#rename').addEventListener('click', function () {
@@ -955,21 +976,22 @@
       );
       sheetBody.querySelector('#ok').addEventListener('click', function () {
         sp.name = sheetBody.querySelector('#sn').value.trim() || '我的牌阵';
-        node.querySelector('.screen__title').textContent = '编辑牌阵';
         closeSheet();
       });
     });
 
     node.querySelector('#save').addEventListener('click', function () {
-      sp.layout = layout;
+      sp.layout = layout.map(function (p) {
+        return { label: p.label, meaning: p.meaning, x: p.x, y: p.y, w: p.w };
+      });
       sp.count = layout.length;
-      sp.sub = layout.length + ' 个牌位 · 自定义';
+      sp.gap = gap;
+      sp.sub = layout.length + ' 个牌位 · 自由画布';
       Store.saveSpread(sp);
-      toast('已保存');
+      toast('位置与尺寸已保存');
       setTimeout(back, 400);
     });
 
-    draw();
     return node;
   }
 

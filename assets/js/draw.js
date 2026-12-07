@@ -50,6 +50,11 @@
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function round1(v) { return Math.round(v * 10) / 10; }
   function round3(v) { return Math.round(v * 1000) / 1000; }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
 
   var state = null;
 
@@ -78,11 +83,15 @@
     return Math.max(0.09, lim);
   }
 
-  /* 所有牌位按当前舞台尺寸自适应；无牌阵统一尺寸，避免大小不一 */
+  /* 编辑模式保留每个牌位的独立尺寸；抽牌模式维持自由画布统一尺寸 */
   function fitAll() {
     var r = stageRect();
     if (!r.width || !r.height) return false;
-    if (state.draggable) {
+    if (state.editing) {
+      state.slots.forEach(function (p) {
+        p.w = round3(clamp(p.w || 0.22, 0.09, boundW(p, r)));
+      });
+    } else if (state.draggable) {
       var lim = noOverlapW(r);
       state.slots.forEach(function (p) { lim = Math.min(lim, boundW(p, r)); });
       var target = round3(clamp(state.slots[0] ? state.slots[0].w : 0.26, 0.09, lim));
@@ -100,12 +109,14 @@
     var st = state;
     fitAll();
     st.stage.innerHTML = st.slots.map(function (p, i) {
+      var editorBox = st.editing ? ' is-filled is-editor' : '';
       return '<div class="slot' + (st.draggable ? ' is-draggable' : '') + '" data-i="' + i + '" ' +
         'style="left:' + p.x + '%;top:' + p.y + '%;width:' + (p.w * 100) + '%">' +
-        '<div class="slot__box" data-box="' + i + '"></div>' +
+        '<div class="slot__box' + editorBox + '" data-box="' + i + '">' +
+          (st.editing ? Face.back(p.w * 100) : '') + '</div>' +
         (st.draggable ? '<span class="slot__grip" data-grip="' + i + '" aria-hidden="true"></span>' : '') +
-        (p.label ? '<div class="slot__label">' + p.label + '</div>' : '') +
-        (p.meaning ? '<div class="slot__mean">' + p.meaning + '</div>' : '') +
+        (p.label ? '<div class="slot__label">' + esc(p.label) + '</div>' : '') +
+        (p.meaning ? '<div class="slot__mean">' + esc(p.meaning) + '</div>' : '') +
         '</div>';
     }).join('');
     if (st.draggable) bindDrag();
@@ -221,7 +232,7 @@
       if (st.flipped >= st.slots.length) {
         st.hint.textContent = '全部翻开 · 解读已备好';
         st.btn.hidden = false;
-        st.btn.textContent = '查看解读';
+        st.btn.classList.add('is-visible');
         tone(784, 0.2, 'sine', 0.03);
       } else {
         st.hint.textContent = '已翻 ' + st.flipped + ' / ' + st.slots.length + ' · 继续点牌面';
@@ -310,11 +321,19 @@
       suppressClick(el);
       tone(300, 0.08, 'sine', 0.02);
       buzz(8);
+      if (state.onLayout) state.onLayout();
     }
 
     el.addEventListener('pointerup', end);
     el.addEventListener('pointercancel', end);
     el.addEventListener('lostpointercapture', end);
+
+    if (state.editing) {
+      el.addEventListener('click', function (e) {
+        if (el.dataset.skipClick || e.target.closest('.slot__grip')) return;
+        if (state.onSlotTap) state.onSlotTap(i);
+      });
+    }
   }
 
   /* ---------- 无牌阵：单张调大小（右下角把手） ---------- */
@@ -491,16 +510,16 @@
   window.Draw = {
     start: function (opts) {
       if (state) {
-        state.wrap.removeEventListener('click', onDeckTap);
-        state.btn.removeEventListener('click', onBtnTap);
+        if (state.wrap) state.wrap.removeEventListener('click', onDeckTap);
+        if (state.btn) state.btn.removeEventListener('click', onBtnTap);
       }
       state = {
         stage: opts.stage,
-        wrap: opts.wrap,
-        strip: opts.strip,
-        hint: opts.hint,
-        btn: opts.btn,
-        spread: opts.spread,
+        wrap: opts.wrap || null,
+        strip: opts.strip || null,
+        hint: opts.hint || null,
+        btn: opts.btn || null,
+        spread: opts.spread || null,
         slots: opts.slots,
         question: opts.question || '',
         deck: shuffle(window.CARDS),
@@ -508,20 +527,29 @@
         flipped: 0,
         selected: -1,
         busy: false,
+        editing: opts.mode === 'edit',
         draggable: !!opts.draggable,
         gap: opts.gap == null ? 0.5 : opts.gap,
         size: opts.size || null,
-        onDone: opts.onDone,
-        onLayout: opts.onLayout || null
+        onDone: opts.onDone || null,
+        onLayout: opts.onLayout || null,
+        onSlotTap: opts.onSlotTap || null
       };
       renderStage();
+      if (state.editing) return;
+
       renderDeck();
       state.hint.textContent = '0 / ' + state.slots.length + ' · 从牌堆里点选一张';
       state.btn.hidden = true;
+      state.btn.classList.remove('is-visible');
       state.wrap.classList.remove('is-picking');
 
       state.wrap.addEventListener('click', onDeckTap);
       state.btn.addEventListener('click', onBtnTap);
+    },
+    refresh: function () {
+      if (!state) return;
+      renderStage();
     },
     reset: function () {
       if (!state) return;
@@ -530,7 +558,8 @@
         hint: state.hint, btn: state.btn,
         spread: state.spread, slots: state.slots, question: state.question,
         draggable: state.draggable, gap: state.gap, size: state.size,
-        onDone: state.onDone, onLayout: state.onLayout
+        onDone: state.onDone, onLayout: state.onLayout,
+        mode: state.editing ? 'edit' : 'draw', onSlotTap: state.onSlotTap
       };
       window.Draw.start(keep);
     },

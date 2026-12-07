@@ -78,44 +78,61 @@
     return '<svg viewBox="0 0 100 150">' + pips(card.rank, card.suit) + '</svg>';
   }
 
-  var SB = 'fill="none" stroke="currentColor" stroke-width=".85" stroke-linecap="round" stroke-linejoin="round"';
-
-  /* 华丽浅紫牌背：白色卡底 + 薰衣草描金框 + 放射线 + 中央菱形四角星 + 四角叶饰 */
-  var LB = '#A394DD';
-  var LL = '#C9BDEF';
-  var LF = '#F1ECFB';
-  var SPRIG = '<g transform="translate(13.5,27) rotate(45)" fill="none" stroke="' + LB + '" stroke-width="1" stroke-linecap="round">' +
-    '<path d="M0 0q7-1 11.5-6.5"/><path d="M4.2-.4q4.4-.8 7.6-4"/><path d="M2.6 1.8 5 4.4" opacity=".75"/>' +
-    '<path d="M7.6 3.8 9.6 6.4" opacity=".75"/><circle cx="12.6" cy="-7.4" r="1.1" fill="' + LL + '" stroke="none"/></g>';
-  var BACK = '<svg viewBox="0 0 100 172" preserveAspectRatio="xMidYMid meet">' +
-    '<rect x="0" y="0" width="100" height="172" fill="#FFFFFF"/>' +
-    '<rect x="6" y="6" width="88" height="160" rx="8" fill="' + LF + '" opacity=".5"/>' +
-    '<rect x="6" y="6" width="88" height="160" rx="8" fill="none" stroke="' + LB + '" stroke-width="1.5"/>' +
-    '<rect x="11.5" y="11.5" width="77" height="149" rx="4.5" fill="none" stroke="' + LL + '" stroke-width=".9"/>' +
-    '<g stroke="' + LL + '" stroke-width=".7">' +
-      '<path d="M14.5 14.5 85.5 157.5M85.5 14.5 14.5 157.5" opacity=".8"/>' +
-      '<path d="M50 14.5V157.5M14.5 86h71" opacity=".45"/>' +
-    '</g>' +
-    '<path d="M50 50 75 86 50 122 25 86z" fill="#FFFFFF" stroke="' + LB + '" stroke-width="1.2"/>' +
-    '<path d="M50 58.5 69.5 86 50 113.5 30.5 86z" fill="none" stroke="' + LL + '" stroke-width=".8"/>' +
-    '<path d="M50 71.5 53.4 82.6 64.5 86 53.4 89.4 50 100.5 46.6 89.4 35.5 86 46.6 82.6z" fill="' + LB + '"/>' +
-    '<circle cx="50" cy="86" r="2.5" fill="#FFFFFF" stroke="' + LB + '" stroke-width="1.1"/>' +
-    '<path d="M50 19.5 51.7 24.9 57 26.5 51.7 28.1 50 33.5 48.3 28.1 43 26.5 48.3 24.9z" fill="' + LL + '"/>' +
-    '<path d="M50 138.5 51.7 143.9 57 145.5 51.7 147.1 50 152.5 48.3 147.1 43 145.5 48.3 143.9z" fill="' + LL + '"/>' +
-    SPRIG +
-    '<g transform="translate(86.5,27) rotate(135)" fill="none" stroke="' + LB + '" stroke-width="1" stroke-linecap="round">' +
-      '<path d="M0 0q7-1 11.5-6.5"/><path d="M4.2-.4q4.4-.8 7.6-4"/><path d="M2.6 1.8 5 4.4" opacity=".75"/>' +
-      '<path d="M7.6 3.8 9.6 6.4" opacity=".75"/><circle cx="12.6" cy="-7.4" r="1.1" fill="' + LL + '" stroke="none"/></g>' +
-    '<g transform="translate(13.5,145) rotate(-45)" fill="none" stroke="' + LB + '" stroke-width="1" stroke-linecap="round">' +
-      '<path d="M0 0q7-1 11.5-6.5"/><path d="M4.2-.4q4.4-.8 7.6-4"/><path d="M2.6 1.8 5 4.4" opacity=".75"/>' +
-      '<path d="M7.6 3.8 9.6 6.4" opacity=".75"/><circle cx="12.6" cy="-7.4" r="1.1" fill="' + LL + '" stroke="none"/></g>' +
-    '<g transform="translate(86.5,145) rotate(-135)" fill="none" stroke="' + LB + '" stroke-width="1" stroke-linecap="round">' +
-      '<path d="M0 0q7-1 11.5-6.5"/><path d="M4.2-.4q4.4-.8 7.6-4"/><path d="M2.6 1.8 5 4.4" opacity=".75"/>' +
-      '<path d="M7.6 3.8 9.6 6.4" opacity=".75"/><circle cx="12.6" cy="-7.4" r="1.1" fill="' + LL + '" stroke="none"/></g>' +
-    '</svg>';
+  /* 珐琅紫牌背：珠光底由 CSS 提供，SVG 只描绘金线与星月纹样 */
+  var GOLD = '#E5D3AC';
+  var IVORY = '#FFF9EC';
+  var VIOLET = '#7253A6';
+  var CORNER = '<g fill="none" stroke="' + GOLD + '" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M0 30V9Q0 0 9 0h30"/>' +
+    '<path d="M5 25V12Q5 5 12 5h13" opacity=".72"/>' +
+    '<path d="M9 23Q22 20 23 8M12 18q8 0 10-7M16 24q1-8 8-10"/>' +
+    '<path d="M17 16q-5-6 1-8 4 4-1 8zM23 12q-1-7 5-6 1 5-5 6z" fill="' + GOLD + '" fill-opacity=".2"/>' +
+    '<circle cx="29" cy="29" r="1.4" fill="' + IVORY + '" stroke="none"/></g>';
+  var BACK = (function () {
+    var stars = '';
+    [[22,48],[78,48],[22,66],[78,66],[22,106],[78,106],[22,124],[78,124],[50,31],[50,141]].forEach(function (p, i) {
+      var r = i % 3 === 0 ? 1.8 : 1.2;
+      stars += '<path d="M' + p[0] + ' ' + (p[1] - r * 2) + ' ' + (p[0] + r * .55) + ' ' + (p[1] - r * .55) +
+        ' ' + (p[0] + r * 2) + ' ' + p[1] + ' ' + (p[0] + r * .55) + ' ' + (p[1] + r * .55) +
+        ' ' + p[0] + ' ' + (p[1] + r * 2) + ' ' + (p[0] - r * .55) + ' ' + (p[1] + r * .55) +
+        ' ' + (p[0] - r * 2) + ' ' + p[1] + ' ' + (p[0] - r * .55) + ' ' + (p[1] - r * .55) + 'z" fill="' + IVORY + '" opacity=".86"/>';
+    });
+    return '<svg viewBox="0 0 100 172" preserveAspectRatio="xMidYMid meet">' +
+      '<rect x="2.8" y="2.8" width="94.4" height="166.4" rx="8" fill="none" stroke="' + IVORY + '" stroke-width="1.5" opacity=".9"/>' +
+      '<rect x="6" y="6" width="88" height="160" rx="6" fill="none" stroke="' + GOLD + '" stroke-width="1.1"/>' +
+      '<rect x="9" y="9" width="82" height="154" rx="4" fill="none" stroke="' + IVORY + '" stroke-width=".55" stroke-dasharray="1 3" opacity=".75"/>' +
+      '<g fill="none" stroke="' + IVORY + '" stroke-width=".55" opacity=".34">' +
+        '<path d="M50 12 86 86 50 160 14 86zM12 50 88 122M88 50 12 122"/>' +
+        '<circle cx="50" cy="86" r="48"/><circle cx="50" cy="86" r="43" stroke-dasharray="1 4"/>' +
+      '</g>' +
+      '<g transform="translate(10,14)">' + CORNER + '</g>' +
+      '<g transform="translate(90,14) rotate(90)">' + CORNER + '</g>' +
+      '<g transform="translate(90,158) rotate(180)">' + CORNER + '</g>' +
+      '<g transform="translate(10,158) rotate(270)">' + CORNER + '</g>' +
+      stars +
+      '<path d="M50 47 77 86 50 125 23 86z" fill="#6F519F" fill-opacity=".12" stroke="' + GOLD + '" stroke-width="1.2"/>' +
+      '<path d="M50 53 72 86 50 119 28 86z" fill="none" stroke="' + IVORY + '" stroke-width=".7"/>' +
+      '<circle cx="50" cy="86" r="23" fill="#F7F0FF" fill-opacity=".16" stroke="' + GOLD + '" stroke-width="1"/>' +
+      '<circle cx="50" cy="86" r="18.5" fill="none" stroke="' + IVORY + '" stroke-width=".6" stroke-dasharray="1 2.4"/>' +
+      '<path d="M55.5 69a18 18 0 1 0 0 34 14.5 14.5 0 0 1 0-34z" fill="' + IVORY + '" opacity=".94"/>' +
+      '<path d="M48 72 50.6 81.4 60 84 50.6 86.6 48 96 45.4 86.6 36 84 45.4 81.4z" fill="' + GOLD + '" stroke="' + VIOLET + '" stroke-width=".45"/>' +
+      '<circle cx="48" cy="84" r="2.1" fill="' + IVORY + '"/>' +
+      '<path d="M38 43q12-11 24 0M38 129q12 11 24 0" fill="none" stroke="' + GOLD + '" stroke-width="1"/>' +
+      '<circle cx="50" cy="40" r="2" fill="' + IVORY + '"/><circle cx="50" cy="132" r="2" fill="' + IVORY + '"/>' +
+      '</svg>';
+  })();
 
   /* 缩略卡：只留番号 + 一个花色符号，避免点数在 26px 宽里糊成一片 */
-  function miniHTML(card) {
+  function miniHTML(card, opts) {
+    opts = opts || {};
+    var custom = window.CustomFace && CustomFace.url(card.id);
+    var src = custom || (opts.skin === 'waite' ? 'assets/img/waite/' + card.id + '.jpg' : null);
+    if (src) {
+      return '<div class="tarot tarot--mini tarot--waite' + (opts.reversed ? ' is-rev' : '') + '" style="--cw:6">' +
+        '<img src="' + src + '" alt="' + card.name + '" loading="lazy" ' +
+        'onerror="this.parentNode.classList.add(\'no-img\');this.remove()">' +
+        '</div>';
+    }
     var art = (card.arcana === 'major')
       ? '<svg viewBox="0 0 100 150">' + (MAJOR[card.num] || '') + '</svg>'
       : '<svg viewBox="0 0 100 150"><g transform="translate(50,80) scale(' + (card.rank > 10 ? 1.9 : 2.2) + ')">' + SUIT[card.suit] + '</g></svg>';
