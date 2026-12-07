@@ -79,12 +79,39 @@
   }
 
   var SB = 'fill="none" stroke="currentColor" stroke-width=".85" stroke-linecap="round" stroke-linejoin="round"';
+
+  /* 华丽浅紫牌背：白色卡底 + 薰衣草描金框 + 放射线 + 中央菱形四角星 + 四角叶饰 */
+  var LB = '#A394DD';
+  var LL = '#C9BDEF';
+  var LF = '#F1ECFB';
+  var SPRIG = '<g transform="translate(13.5,27) rotate(45)" fill="none" stroke="' + LB + '" stroke-width="1" stroke-linecap="round">' +
+    '<path d="M0 0q7-1 11.5-6.5"/><path d="M4.2-.4q4.4-.8 7.6-4"/><path d="M2.6 1.8 5 4.4" opacity=".75"/>' +
+    '<path d="M7.6 3.8 9.6 6.4" opacity=".75"/><circle cx="12.6" cy="-7.4" r="1.1" fill="' + LL + '" stroke="none"/></g>';
   var BACK = '<svg viewBox="0 0 100 172" preserveAspectRatio="xMidYMid meet">' +
-    '<rect x="9" y="9" width="82" height="154" rx="4" ' + SB + ' opacity=".45"/>' +
-    '<path d="M50 26V146" ' + SB + ' opacity=".35"/>' +
-    '<path d="M50 74c1.5 14 5.5 18 19 21-13.5 3-17.5 7-19 21-1.5-14-5.5-18-19-21 13.5-3 17.5-7 19-21z" ' + SB + ' opacity=".85"/>' +
-    '<circle cx="50" cy="36" r="2.6" ' + SB + ' opacity=".7"/>' +
-    '<circle cx="50" cy="136" r="2.6" ' + SB + ' opacity=".7"/>' +
+    '<rect x="0" y="0" width="100" height="172" fill="#FFFFFF"/>' +
+    '<rect x="6" y="6" width="88" height="160" rx="8" fill="' + LF + '" opacity=".5"/>' +
+    '<rect x="6" y="6" width="88" height="160" rx="8" fill="none" stroke="' + LB + '" stroke-width="1.5"/>' +
+    '<rect x="11.5" y="11.5" width="77" height="149" rx="4.5" fill="none" stroke="' + LL + '" stroke-width=".9"/>' +
+    '<g stroke="' + LL + '" stroke-width=".7">' +
+      '<path d="M14.5 14.5 85.5 157.5M85.5 14.5 14.5 157.5" opacity=".8"/>' +
+      '<path d="M50 14.5V157.5M14.5 86h71" opacity=".45"/>' +
+    '</g>' +
+    '<path d="M50 50 75 86 50 122 25 86z" fill="#FFFFFF" stroke="' + LB + '" stroke-width="1.2"/>' +
+    '<path d="M50 58.5 69.5 86 50 113.5 30.5 86z" fill="none" stroke="' + LL + '" stroke-width=".8"/>' +
+    '<path d="M50 71.5 53.4 82.6 64.5 86 53.4 89.4 50 100.5 46.6 89.4 35.5 86 46.6 82.6z" fill="' + LB + '"/>' +
+    '<circle cx="50" cy="86" r="2.5" fill="#FFFFFF" stroke="' + LB + '" stroke-width="1.1"/>' +
+    '<path d="M50 19.5 51.7 24.9 57 26.5 51.7 28.1 50 33.5 48.3 28.1 43 26.5 48.3 24.9z" fill="' + LL + '"/>' +
+    '<path d="M50 138.5 51.7 143.9 57 145.5 51.7 147.1 50 152.5 48.3 147.1 43 145.5 48.3 143.9z" fill="' + LL + '"/>' +
+    SPRIG +
+    '<g transform="translate(86.5,27) rotate(135)" fill="none" stroke="' + LB + '" stroke-width="1" stroke-linecap="round">' +
+      '<path d="M0 0q7-1 11.5-6.5"/><path d="M4.2-.4q4.4-.8 7.6-4"/><path d="M2.6 1.8 5 4.4" opacity=".75"/>' +
+      '<path d="M7.6 3.8 9.6 6.4" opacity=".75"/><circle cx="12.6" cy="-7.4" r="1.1" fill="' + LL + '" stroke="none"/></g>' +
+    '<g transform="translate(13.5,145) rotate(-45)" fill="none" stroke="' + LB + '" stroke-width="1" stroke-linecap="round">' +
+      '<path d="M0 0q7-1 11.5-6.5"/><path d="M4.2-.4q4.4-.8 7.6-4"/><path d="M2.6 1.8 5 4.4" opacity=".75"/>' +
+      '<path d="M7.6 3.8 9.6 6.4" opacity=".75"/><circle cx="12.6" cy="-7.4" r="1.1" fill="' + LL + '" stroke="none"/></g>' +
+    '<g transform="translate(86.5,145) rotate(-135)" fill="none" stroke="' + LB + '" stroke-width="1" stroke-linecap="round">' +
+      '<path d="M0 0q7-1 11.5-6.5"/><path d="M4.2-.4q4.4-.8 7.6-4"/><path d="M2.6 1.8 5 4.4" opacity=".75"/>' +
+      '<path d="M7.6 3.8 9.6 6.4" opacity=".75"/><circle cx="12.6" cy="-7.4" r="1.1" fill="' + LL + '" stroke="none"/></g>' +
     '</svg>';
 
   /* 缩略卡：只留番号 + 一个花色符号，避免点数在 26px 宽里糊成一片 */

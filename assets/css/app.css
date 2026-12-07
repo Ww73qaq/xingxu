@@ -2,18 +2,18 @@
    设计约束：浅色薰衣草白、单层白面、无阴影无光晕、全线性图标、10px 圆角 */
 
 :root{
-  --bg1:#F7F5FF;
-  --bg2:#EEF1FF;
+  --bg1:#FAF8FF;
+  --bg2:#F1EDFB;
   --surface:#FFFFFF;
-  --line:rgba(108,92,231,.12);
-  --line-soft:rgba(46,41,86,.08);
-  --primary:#6C5CE7;
-  --primary-2:#8B7CF7;
-  --primary-weak:#F1EEFF;
-  --primary-line:rgba(108,92,231,.22);
-  --ink:#2B2A4C;
-  --ink-2:rgba(43,42,76,.48);
-  --ink-3:rgba(43,42,76,.28);
+  --line:rgba(145,129,242,.14);
+  --line-soft:rgba(58,53,96,.08);
+  --primary:#9181F2;
+  --primary-2:#A99BF5;
+  --primary-weak:#F3F0FE;
+  --primary-line:rgba(145,129,242,.26);
+  --ink:#3A3560;
+  --ink-2:rgba(58,53,96,.5);
+  --ink-3:rgba(58,53,96,.3);
   --pad:20px;
   --r-card:12px;
   --r-btn:10px;
@@ -44,8 +44,8 @@ img{display:block;max-width:100%}
   position:absolute;inset:0;
   display:flex;flex-direction:column;
   background:
-    radial-gradient(120% 55% at 88% -6%, rgba(108,92,231,.10), transparent 60%),
-    radial-gradient(100% 50% at 0% 108%, rgba(96,165,250,.10), transparent 55%),
+    radial-gradient(120% 55% at 88% -6%, rgba(145,129,242,.12), transparent 60%),
+    radial-gradient(100% 50% at 0% 108%, rgba(167,139,250,.10), transparent 55%),
     linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);
   will-change:transform;
 }
@@ -94,20 +94,20 @@ img{display:block;max-width:100%}
 .home__name{font-size:24px;line-height:30px;font-weight:700;letter-spacing:.02em;color:var(--ink)}
 .home__date{font-size:12px;line-height:18px;color:var(--ink-2);margin-top:4px;letter-spacing:.04em}
 
-/* 右上角书签挂件：图标 + 文字，常驻可见 */
-.bookmark{
-  position:relative;flex:none;
-  display:flex;flex-direction:column;align-items:center;gap:3px;
-  padding:12px 10px 22px;
+/* 右上角圆形每日一签入口：蓝紫渐变圆 + 书签图标 */
+.daily-entry{display:flex;flex-direction:column;align-items:center;gap:5px}
+.daily-fab{
+  width:52px;height:52px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
   color:#fff;
-  background:linear-gradient(180deg,var(--primary-2),var(--primary));
-  clip-path:polygon(0 0,100% 0,100% 100%,50% 74%,0 100%);
+  background:linear-gradient(135deg,#7FA0F2 0%,#9181F2 55%,#A78BF7 100%);
+  box-shadow:0 8px 18px rgba(145,129,242,.35);
   animation:floaty 3.4s ease-in-out infinite;
-  transition:opacity .15s;
+  transition:transform .15s var(--ease),opacity .15s;
 }
-.bookmark:active{opacity:.85}
-.bookmark svg{width:16px;height:16px}
-.bookmark__text{font-size:10px;line-height:12px;letter-spacing:.08em;white-space:nowrap}
+.daily-fab:active{transform:scale(.94);opacity:.9}
+.daily-fab svg{width:22px;height:22px}
+.daily-fab__label{font-size:10px;line-height:12px;color:var(--primary);letter-spacing:.06em;white-space:nowrap}
 @keyframes floaty{0%,100%{transform:translateY(-1.5px)}50%{transform:translateY(1.5px)}}
 
 .home__center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:4vh}
@@ -231,23 +231,40 @@ img{display:block;max-width:100%}
   border:1px dashed var(--primary-line);border-radius:var(--r-btn);
   background:rgba(255,255,255,.55);
 }
-.slot__box.is-filled{border:0;background:transparent}
+.slot__box.is-filled{border:0;background:transparent;cursor:pointer}
+.slot.is-draggable .slot__box.is-filled{cursor:grab}
+.slot.is-draggable .slot__box.is-filled:active{cursor:grabbing}
 .slot__label{font-size:11px;line-height:15px;color:var(--ink-2);text-align:center;white-space:nowrap}
 .slot__mean{font-size:10px;line-height:14px;color:var(--ink-3);text-align:center;white-space:nowrap}
 
-.fan-wrap{flex:none;padding:0 var(--pad) 6px}
-.fan{position:relative;height:150px}
-.fan__card{
-  position:absolute;left:50%;bottom:0;width:68px;height:117px;margin-left:-34px;
-  transform-origin:50% 130%;
-  transition:opacity .18s,filter .18s;
+/* ---------- 78 张真实牌堆：横向滚动长牌列 ---------- */
+.deck-wrap{
+  flex:none;overflow-x:auto;overflow-y:hidden;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+  padding:4px 0 8px;
+  touch-action:pan-x pan-y;
 }
-.fan__inner{width:100%;height:100%;transition:transform .22s var(--ease)}
-.fan__card.is-sel{z-index:5;filter:drop-shadow(0 12px 22px rgba(108,92,231,.30))}
-.fan__card.is-sel .fan__inner{transform:translateY(-22px) scale(1.08)}
-.fan__card.is-used{opacity:0;pointer-events:none}
-.fan.is-picking .fan__card:not(.is-sel):not(.is-used){opacity:.35}
-@keyframes selPulse{0%,100%{opacity:.9}50%{opacity:.5}}
+.deck-wrap::-webkit-scrollbar{display:none}
+.deck-strip{
+  display:flex;align-items:flex-end;
+  height:118px;width:max-content;
+  padding:0 40px;margin:0 auto;
+}
+.deck-card{
+  flex:none;position:relative;
+  width:42px;height:72px;margin-left:-17px;
+  transform:rotate(var(--tilt,0deg)) translateY(var(--dy,0px));
+  transition:transform .2s var(--ease),opacity .2s,filter .2s;
+}
+.deck-card:first-child{margin-left:0}
+.deck-card .tarot{border-radius:5px}
+.deck-card.is-sel{
+  z-index:5;
+  transform:rotate(0deg) translateY(-26px) scale(1.14);
+  filter:drop-shadow(0 10px 16px rgba(145,129,242,.35));
+}
+.deck-wrap.is-picking .deck-card:not(.is-sel){opacity:.4}
 
 .draw-foot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding:6px var(--pad) calc(14px + env(safe-area-inset-bottom,0px));min-height:56px}
@@ -414,9 +431,9 @@ img{display:block;max-width:100%}
   position:fixed;inset:0;z-index:80;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   background:
-    radial-gradient(130% 70% at 80% -8%, rgba(108,92,231,.16), transparent 60%),
-    radial-gradient(110% 60% at 8% 108%, rgba(96,165,250,.14), transparent 55%),
-    linear-gradient(180deg,#F7F5FF,#EAECFF);
+    radial-gradient(130% 70% at 80% -8%, rgba(145,129,242,.18), transparent 60%),
+    radial-gradient(110% 60% at 8% 108%, rgba(167,139,250,.15), transparent 55%),
+    linear-gradient(180deg,#FAF8FF,#EFEBFB);
   transition:opacity .5s var(--ease),transform .5s var(--ease);
 }
 .splash-page.is-out{opacity:0;transform:scale(1.03);pointer-events:none}

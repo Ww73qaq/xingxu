@@ -1,5 +1,5 @@
 /* 离线缓存：首次联网加载后，断网也能完整使用 */
-var CACHE = 'yepai-v3';
+var CACHE = 'yepai-v4';
 var ASSETS = [
   './',
   './index.html',
@@ -19,7 +19,13 @@ var ASSETS = [
   './assets/js/store.js',
   './assets/js/spreads.js',
   './assets/js/draw.js',
-  './assets/js/app.js'
+  './assets/js/app.js',
+  /* 韦特原版牌面 78 张（公版图片） */
+  './assets/img/waite/a00.jpg','./assets/img/waite/a01.jpg','./assets/img/waite/a02.jpg','./assets/img/waite/a03.jpg','./assets/img/waite/a04.jpg','./assets/img/waite/a05.jpg','./assets/img/waite/a06.jpg','./assets/img/waite/a07.jpg','./assets/img/waite/a08.jpg','./assets/img/waite/a09.jpg','./assets/img/waite/a10.jpg','./assets/img/waite/a11.jpg','./assets/img/waite/a12.jpg','./assets/img/waite/a13.jpg','./assets/img/waite/a14.jpg','./assets/img/waite/a15.jpg','./assets/img/waite/a16.jpg','./assets/img/waite/a17.jpg','./assets/img/waite/a18.jpg','./assets/img/waite/a19.jpg','./assets/img/waite/a20.jpg','./assets/img/waite/a21.jpg',
+  './assets/img/waite/w01.jpg','./assets/img/waite/w02.jpg','./assets/img/waite/w03.jpg','./assets/img/waite/w04.jpg','./assets/img/waite/w05.jpg','./assets/img/waite/w06.jpg','./assets/img/waite/w07.jpg','./assets/img/waite/w08.jpg','./assets/img/waite/w09.jpg','./assets/img/waite/w10.jpg','./assets/img/waite/w11.jpg','./assets/img/waite/w12.jpg','./assets/img/waite/w13.jpg','./assets/img/waite/w14.jpg',
+  './assets/img/waite/c01.jpg','./assets/img/waite/c02.jpg','./assets/img/waite/c03.jpg','./assets/img/waite/c04.jpg','./assets/img/waite/c05.jpg','./assets/img/waite/c06.jpg','./assets/img/waite/c07.jpg','./assets/img/waite/c08.jpg','./assets/img/waite/c09.jpg','./assets/img/waite/c10.jpg','./assets/img/waite/c11.jpg','./assets/img/waite/c12.jpg','./assets/img/waite/c13.jpg','./assets/img/waite/c14.jpg',
+  './assets/img/waite/s01.jpg','./assets/img/waite/s02.jpg','./assets/img/waite/s03.jpg','./assets/img/waite/s04.jpg','./assets/img/waite/s05.jpg','./assets/img/waite/s06.jpg','./assets/img/waite/s07.jpg','./assets/img/waite/s08.jpg','./assets/img/waite/s09.jpg','./assets/img/waite/s10.jpg','./assets/img/waite/s11.jpg','./assets/img/waite/s12.jpg','./assets/img/waite/s13.jpg','./assets/img/waite/s14.jpg',
+  './assets/img/waite/p01.jpg','./assets/img/waite/p02.jpg','./assets/img/waite/p03.jpg','./assets/img/waite/p04.jpg','./assets/img/waite/p05.jpg','./assets/img/waite/p06.jpg','./assets/img/waite/p07.jpg','./assets/img/waite/p08.jpg','./assets/img/waite/p09.jpg','./assets/img/waite/p10.jpg','./assets/img/waite/p11.jpg','./assets/img/waite/p12.jpg','./assets/img/waite/p13.jpg','./assets/img/waite/p14.jpg'
 ];
 
 self.addEventListener('install', function (e) {

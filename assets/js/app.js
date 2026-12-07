@@ -133,10 +133,12 @@
             '<div class="home__name">夜牌</div>' +
             '<div class="home__date">' + (d.getMonth() + 1) + '月' + d.getDate() + '日 · ' + WD[d.getDay()] + '</div>' +
           '</div>' +
-          '<button class="bookmark" id="dailyBtn" aria-label="每日一签">' +
-            '<span class="bookmark__icon">' + icon('bookmark') + '</span>' +
-            '<span class="bookmark__text">每日一签</span>' +
-          '</button>' +
+          '<div class="daily-entry">' +
+            '<button class="daily-fab" id="dailyBtn" aria-label="每日一签">' +
+              icon('bookmark') +
+            '</button>' +
+            '<span class="daily-fab__label">每日一签</span>' +
+          '</div>' +
         '</div>' +
         '<div class="home__center">' +
           '<div class="home__deckwrap">' +
@@ -235,7 +237,7 @@
           '<span style="color:var(--ink-3)">最多 10 张</span></div>'
         : '') +
       '<div class="stage" id="stage"></div>' +
-      '<div class="fan-wrap"><div class="fan" id="fan"></div></div>' +
+      '<div class="deck-wrap" id="deckWrap"><div class="deck-strip" id="deckStrip"></div></div>' +
       '<div class="draw-foot"><span class="draw-foot__hint" id="hint"></span>' +
         '<button class="btn-text" id="toResult" hidden></button></div>' +
       '</div>'
@@ -249,11 +251,13 @@
       var slots = Spreads.layout(spread, c);
       Draw.start({
         stage: node.querySelector('#stage'),
-        fan: node.querySelector('#fan'),
+        wrap: node.querySelector('#deckWrap'),
+        strip: node.querySelector('#deckStrip'),
         hint: node.querySelector('#hint'),
         btn: node.querySelector('#toResult'),
         spread: spread,
         slots: slots,
+        draggable: spread.kind === 'free',
         question: qInput.value.trim(),
         onDone: function (picked) {
           var rec = {
@@ -263,10 +267,12 @@
             spreadId: spread.id,
             spreadName: spread.name,
             slots: slots.map(function (p, i) {
-              return {
+              var s = {
                 label: p.label, meaning: p.meaning,
                 cardId: picked[i].cardId, reversed: picked[i].reversed
               };
+              if (spread.kind === 'free') { s.x = p.x; s.y = p.y; }
+              return s;
             })
           };
           Store.addRecord(rec);

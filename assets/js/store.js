@@ -5,7 +5,7 @@
     allowReverse: true,
     sound: true,
     haptic: true,
-    skin: 'symbol'       // symbol | waite
+    skin: 'waite'        // waite | symbol（韦特图已内置在 assets/img/waite/）
   };
 
   function read(key, fallback) {
