@@ -21,9 +21,20 @@
 <div class="scrim" hidden id="scrim"></div>
 
 <aside aria-label="每日一签" class="sheet" hidden id="sheet">
-  <div class="sheet__grab"></div>
   <div class="sheet__body" id="sheetBody"></div>
 </aside>
+
+<div class="dialog" hidden id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" aria-describedby="dialogDesc">
+  <div class="dialog__card">
+    <div class="dialog__icon" id="dialogIcon"></div>
+    <div class="dialog__title" id="dialogTitle"></div>
+    <div class="dialog__desc" id="dialogDesc"></div>
+    <div class="dialog__actions">
+      <button class="btn-plain" id="dialogCancel">取消</button>
+      <button class="btn-danger" id="dialogOk">删除</button>
+    </div>
+  </div>
+</div>
 
 <div class="toast" id="toast" role="status"></div>
 

@@ -204,7 +204,7 @@
           '<div class="flip__inner">' +
             '<div class="flip__side flip__back">' + Face.back(st.slots[i].w * 100) + '</div>' +
             '<div class="flip__side flip__front">' + Face.front(card, { cw: st.slots[i].w * 100, reversed: rev, skin: Store.settings().skin }) +
-            (rev ? '<span class="flip__no">逆位</span>' : '') +
+            Face.tag(rev) +
             '</div>' +
           '</div>' +
         '</div>';
@@ -230,11 +230,13 @@
       tone(660, 0.16, 'sine', 0.03);
       buzz(12);
       if (st.flipped >= st.slots.length) {
-        st.hint.textContent = '全部翻开 · 解读已备好';
+        /* 全部翻开后只留居中的「查看解牌」，不再显示提示文字 */
+        st.hint.hidden = true;
         st.btn.hidden = false;
         st.btn.classList.add('is-visible');
         tone(784, 0.2, 'sine', 0.03);
       } else {
+        st.hint.hidden = false;
         st.hint.textContent = '已翻 ' + st.flipped + ' / ' + st.slots.length + ' · 继续点牌面';
       }
     });
@@ -539,6 +541,7 @@
       if (state.editing) return;
 
       renderDeck();
+      state.hint.hidden = false;
       state.hint.textContent = '0 / ' + state.slots.length + ' · 从牌堆里点选一张';
       state.btn.hidden = true;
       state.btn.classList.remove('is-visible');
@@ -565,6 +568,12 @@
     },
     setGap: function (v) { setGap(v); },
     setSize: function (v) { setSize(v); },
+    /* 供每日一签等非抽牌流程复用的提示音与震动 */
+    sfx: function (kind) {
+      if (kind === 'shake') { tone(300, 0.08, 'sine', 0.02); buzz([0, 14, 30, 14]); }
+      else if (kind === 'drop') { tone(240, 0.14, 'triangle', 0.03); buzz(18); }
+      else if (kind === 'flip') { tone(660, 0.16, 'sine', 0.03); buzz(12); }
+    },
     info: function () {
       if (!state) return null;
       return {

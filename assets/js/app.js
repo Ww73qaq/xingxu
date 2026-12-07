@@ -30,6 +30,7 @@
     return t.getFullYear() + '年' + (t.getMonth() + 1) + '月' + t.getDate() + '日';
   }
   var WD = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+  var dailyRun = 0;
 
   /* ---------- 梦幻装饰 ---------- */
   /* 四角星：用在书签、角标、分隔线上 */
@@ -54,6 +55,96 @@
     '<text x="36" y="72" text-anchor="middle" fill="#FFF9EB" font-size="10" font-family="serif" letter-spacing="3">今日</text>' +
     '<circle cx="36" cy="8" r="2" fill="#FFF8E4"/>' +
     '</svg>';
+
+  /* 签筒：七根竹签插在筒里，摇签时整筒晃动、竹签互相磕碰 */
+  var LOT_SVG = (function () {
+    var defs = '<defs>' +
+      '<linearGradient id="lotJar" x1="0" y1="0" x2="1" y2="0">' +
+        '<stop offset="0" stop-color="#E9D5AA"/><stop offset=".34" stop-color="#FFF6DF"/>' +
+        '<stop offset=".7" stop-color="#E4CB9A"/><stop offset="1" stop-color="#C4A172"/></linearGradient>' +
+      '<linearGradient id="lotStick" x1="0" y1="0" x2="1" y2="0">' +
+        '<stop offset="0" stop-color="#FFF9E6"/><stop offset=".6" stop-color="#EDD9AC"/><stop offset="1" stop-color="#D0B07E"/></linearGradient>' +
+      '<linearGradient id="lotBand" x1="0" y1="0" x2="1" y2="0">' +
+        '<stop offset="0" stop-color="#DCCBEC"/><stop offset=".5" stop-color="#B497D3"/><stop offset="1" stop-color="#8C6BAD"/></linearGradient>' +
+      '</defs>';
+    var sticks = '';
+    [[54, 26, -15], [63, 16, -9], [72, 22, -4], [80, 12, 1], [89, 20, 6], [97, 15, 11], [106, 27, 16]].forEach(function (s, i) {
+      sticks += '<g class="lot__s" style="--a:' + s[2] + 'deg;--d:' + (i * 0.21).toFixed(2) + 's">' +
+        '<rect x="' + (s[0] - 4.5) + '" y="' + s[1] + '" width="9" height="' + (132 - s[1]) + '" rx="4.5" fill="url(#lotStick)" stroke="#B48F61" stroke-width=".6"/>' +
+        '<path d="M' + (s[0] - 2) + ' ' + (s[1] + 15) + 'h4" stroke="#8A68B7" stroke-width="1" stroke-linecap="round" opacity=".7"/>' +
+        '</g>';
+    });
+    return '<svg viewBox="0 0 160 180" aria-hidden="true">' + defs +
+      '<ellipse cx="80" cy="165" rx="50" ry="7" fill="#5B3C78" opacity=".14"/>' +
+      '<ellipse cx="80" cy="78" rx="40" ry="8" fill="#5E3F7C" opacity=".3"/>' +
+      '<g class="lot__sticks">' + sticks + '</g>' +
+      '<g class="lot__jar">' +
+        '<path d="M40 78A40 8 0 0 0 120 78L115 156Q80 170 45 156Z" fill="url(#lotJar)" stroke="#A98560" stroke-width="1"/>' +
+        '<path d="M41.6 100A39 8 0 0 0 118.4 100L117.1 123A38 8 0 0 1 42.9 123Z" fill="url(#lotBand)"/>' +
+        '<path d="M41.6 100A39 8 0 0 0 118.4 100M42.9 123A38 8 0 0 0 117.1 123" fill="none" stroke="#F0D9A5" stroke-width=".9"/>' +
+        '<path d="M80 108l2.3 8 8 2.3-8 2.3-2.3 8-2.3-8-8-2.3 8-2.3z" fill="#FFF3D0"/>' +
+        '<path d="M51 90 53 150" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".5"/>' +
+      '</g></svg>';
+  })();
+
+  /* 被抽中的那一根：摇完签后从筒口升起、倾倒、掉落在签筒前 */
+  var LOT_PICK = '<svg viewBox="0 0 14 108" aria-hidden="true">' +
+    '<defs><linearGradient id="lotPick" x1="0" y1="0" x2="1" y2="0">' +
+      '<stop offset="0" stop-color="#FFF9E6"/><stop offset=".6" stop-color="#EDD9AC"/><stop offset="1" stop-color="#D0B07E"/></linearGradient></defs>' +
+    '<rect x="1" y="1" width="12" height="106" rx="6" fill="url(#lotPick)" stroke="#B48F61" stroke-width=".7"/>' +
+    '<path d="M4.5 14h5M4.5 19h5" stroke="#8A68B7" stroke-width="1.1" stroke-linecap="round" opacity=".75"/>' +
+    '<path d="M7 28l1.4 4.2 4.2 1.4-4.2 1.4L7 39.2 5.6 35 1.4 33.6l4.2-1.4z" fill="#8A68B7"/>' +
+    '</svg>';
+
+  /* ---------- 复制 ---------- */
+  function copyText(txt) {
+    function fallback() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;left:-999px;top:0;opacity:0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand('copy');
+        ta.remove();
+        toast(ok ? '已复制' : '当前浏览器不支持复制');
+      } catch (e) { toast('当前浏览器不支持复制'); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () { toast('已复制'); }, fallback);
+    } else fallback();
+  }
+
+  /* ---------- 确认弹窗 ---------- */
+  var dialog = document.getElementById('dialog');
+  var onDialogOk = null;
+  function closeDialog() {
+    if (dialog.hidden) return;
+    dialog.classList.remove('is-on');
+    setTimeout(function () { dialog.hidden = true; }, 220);
+    onDialogOk = null;
+  }
+  function confirmDialog(o) {
+    document.getElementById('dialogTitle').textContent = o.title || '';
+    document.getElementById('dialogDesc').textContent = o.desc || '';
+    document.getElementById('dialogOk').textContent = o.okText || '确定';
+    onDialogOk = o.onOk || null;
+    dialog.hidden = false;
+    requestAnimationFrame(function () { dialog.classList.add('is-on'); });
+    document.getElementById('dialogCancel').focus();
+  }
+  document.getElementById('dialogIcon').innerHTML = icon('trash');
+  document.getElementById('dialogCancel').addEventListener('click', closeDialog);
+  document.getElementById('dialogOk').addEventListener('click', function () {
+    var f = onDialogOk;
+    closeDialog();
+    if (f) f();
+  });
+  dialog.addEventListener('click', function (e) { if (e.target === dialog) closeDialog(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !dialog.hidden) closeDialog();
+  });
 
   /* 梦幻背景层：星点 + 光晕 + 细星轨，纯装饰 */
   function dreamLayer(kind) {
@@ -96,7 +187,7 @@
   function closeSheet() {
     sheet.classList.remove('is-on');
     scrim.classList.remove('is-on');
-    setTimeout(function () { sheet.hidden = true; scrim.hidden = true; }, 300);
+    setTimeout(function () { sheet.hidden = true; scrim.hidden = true; }, 460);
   }
   scrim.addEventListener('click', closeSheet);
 
@@ -221,20 +312,104 @@
     var c = CARD_BY_ID[d.cardId];
     var r = READINGS[c.id];
     var txt = d.reversed ? r.rev : r.up;
+    var drawn = Store.dailyDrawn();
+    var runId = ++dailyRun;
+
     openSheet(
       '<div class="dream">' + dreamLayer('page') + '</div>' +
-      '<div class="sheet__grab"></div>' +
-      '<div class="sheet__title">' + d.key + ' · 每日一签</div>' +
-      '<div class="sheet__card">' +
-        Face.flip(c, { cw: 40, reversed: d.reversed, skin: Store.settings().skin, up: true }) +
+      '<div class="sheet__top">' +
+        '<div class="sheet__title">' + d.key + ' · 每日一签</div>' +
+        '<button class="icon-btn sheet__copy" id="dailyCopy" aria-label="复制今日一签"' + (drawn ? '' : ' hidden') + '>' +
+          icon('copy') + '</button>' +
       '</div>' +
-      '<div class="sheet__name">' + c.name + (d.reversed ? ' · 逆位' : '') + '</div>' +
-      '<div class="sheet__kw">' + c.kw.map(function (k) { return '<span>' + k + '</span>'; }).join('') + '</div>' +
-      '<div class="sheet__waite"><span class="wtag">韦特原版</span>' + esc(waiteLine(c)) + '</div>' +
-      '<div class="orn"><i></i>' + STAR4 + '<i></i></div>' +
-      '<div class="sheet__text">' + txt + '</div>' +
-      '<div class="sheet__note">今日已抽，明日再来</div>'
+      '<div class="lot' + (drawn ? ' is-done' : '') + '" id="lot">' +
+        '<div class="lot__stage">' +
+          '<div class="lot__tube">' + LOT_SVG + '</div>' +
+          '<div class="lot__pick">' + LOT_PICK + '</div>' +
+          '<div class="lot__card">' +
+            Face.flip(c, { cw: 40, reversed: d.reversed, skin: Store.settings().skin, up: drawn }) +
+          '</div>' +
+        '</div>' +
+        '<button class="btn-solid lot__btn" id="lotBtn"' + (drawn ? ' hidden' : '') + '>摇签</button>' +
+        '<div class="lot__hint"' + (drawn ? ' hidden' : '') + '>静心片刻 · 轻点摇签</div>' +
+      '</div>' +
+      '<div class="sheet__result"' + (drawn ? '' : ' hidden') + '>' +
+        '<div class="sheet__name">' + c.name + ' · ' + (d.reversed ? '逆位' : '正位') + '</div>' +
+        '<div class="sheet__kw">' + c.kw.map(function (k) { return '<span>' + k + '</span>'; }).join('') + '</div>' +
+        '<div class="sheet__waite"><span class="wtag">韦特原版</span>' + esc(waiteLine(c)) + '</div>' +
+        '<div class="orn"><i></i>' + STAR4 + '<i></i></div>' +
+        '<div class="sheet__text">' + txt + '</div>' +
+        '<div class="sheet__note">今日已抽，明日再来' +
+          '<button class="btn-text" id="lotReplay">再看一次摇签</button></div>' +
+      '</div>'
     );
+
+    var lot = sheetBody.querySelector('#lot');
+    var lotBtn = sheetBody.querySelector('#lotBtn');
+    var lotHint = lot.querySelector('.lot__hint');
+    var lotFlip = lot.querySelector('.flip');
+    var result = sheetBody.querySelector('.sheet__result');
+    var copyBtn = sheetBody.querySelector('#dailyCopy');
+
+    /* 摇签 → 掉签 → 牌面翻出 → 解读文字浮现；牌由日期决定，重摇不会改变 */
+    function shake() {
+      var id = ++dailyRun;
+      var alive = function () { return id === dailyRun; };
+      lotBtn.disabled = false;
+      lotBtn.textContent = '摇签';
+      lotBtn.hidden = false;
+      lotHint.hidden = false;
+      result.hidden = true;
+      copyBtn.hidden = true;
+      lotFlip.classList.remove('is-up');
+      lot.classList.remove('is-done', 'is-drawing', 'is-shaking');
+
+      lotBtn.disabled = true;
+      lotBtn.textContent = '正在摇签…';
+      lot.classList.add('is-shaking');
+      Draw.sfx('shake');
+      setTimeout(function () { if (alive()) Draw.sfx('shake'); }, 430);
+      setTimeout(function () { if (alive()) Draw.sfx('shake'); }, 860);
+
+      setTimeout(function () {
+        if (!alive()) return;
+        lot.classList.remove('is-shaking');
+        lot.classList.add('is-drawing');
+        Draw.sfx('drop');
+      }, 1300);
+
+      setTimeout(function () {
+        if (!alive()) return;
+        lot.classList.add('is-done');
+        lotBtn.hidden = true;
+        lotHint.hidden = true;
+        Store.markDailyDrawn();
+      }, 2350);
+
+      setTimeout(function () {
+        if (!alive()) return;
+        lotFlip.classList.add('is-up');
+        Draw.sfx('flip');
+      }, 2760);
+
+      setTimeout(function () {
+        if (!alive()) return;
+        result.hidden = false;
+        copyBtn.hidden = false;
+      }, 3020);
+    }
+
+    lotBtn.addEventListener('click', shake);
+    sheetBody.querySelector('#lotReplay').addEventListener('click', shake);
+    copyBtn.addEventListener('click', function () {
+      copyText([
+        '夜牌 · 每日一签 ' + d.key,
+        c.name + ' · ' + (d.reversed ? '逆位' : '正位'),
+        c.kw.join(' / '),
+        '韦特原版：' + waiteLine(c),
+        txt
+      ].join('\n'));
+    });
   }
 
   /* ---------- 牌阵库 ---------- */
@@ -435,7 +610,7 @@
         '</div>' +
         '<div class="rcard__main">' +
           '<div class="rcard__card">' +
-            Face.flip(c, { cw: cw, reversed: s.reversed, skin: skin, up: true }) +
+            Face.flip(c, { cw: cw, reversed: s.reversed, skin: skin, up: true, tag: false }) +
           '</div>' +
           '<div class="rcard__identity">' +
             '<div class="rcard__name">' + c.name +
@@ -448,7 +623,14 @@
         '<div class="rcard__reading">' +
           '<div class="rcard__caption">' + STAR4 + '<span>牌意</span></div>' +
           '<p>' + txt + '</p></div>' +
-        '<div class="rcard__adv"><span>给你的建议</span><p>' + adv + '</p></div>' +
+        '<div class="rcard__adv">' +
+          '<button class="rcard__adv-toggle" type="button" aria-expanded="false">' +
+            '<span class="rcard__adv-icon">' + icon('eyeOff') + '</span>' +
+            '<span class="rcard__adv-label">给你的建议</span>' +
+            '<span class="rcard__adv-state">点击查看</span>' +
+          '</button>' +
+          '<p class="rcard__adv-text" hidden>' + adv + '</p>' +
+        '</div>' +
         '</article>';
     }).join('');
 
@@ -476,12 +658,27 @@
         '<div class="spacer"></div>' +
       '</div>' +
       '<div class="result__foot">' +
-        '<button class="btn-plain" id="copy">复制文字</button>' +
-        '<button class="btn-solid" id="again" style="flex:1">再抽一次</button>' +
+        '<span class="result__foot-side"></span>' +
+        '<button class="btn-solid" id="again">再抽一次</button>' +
+        '<span class="result__foot-side result__foot-side--end">' +
+          '<button class="icon-btn" id="copy" aria-label="复制解读文字">' + icon('copy') + '</button>' +
+        '</span>' +
       '</div>' +
       '</div>'
     );
     bindHead(node);
+
+    /* 建议默认收起，点眼睛图标展开 / 收起 */
+    node.querySelectorAll('.rcard__adv-toggle').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var box = b.parentNode;
+        var open = box.classList.toggle('is-open');
+        b.setAttribute('aria-expanded', open ? 'true' : 'false');
+        box.querySelector('.rcard__adv-text').hidden = !open;
+        box.querySelector('.rcard__adv-icon').innerHTML = icon(open ? 'eye' : 'eyeOff');
+        box.querySelector('.rcard__adv-state').textContent = open ? '点击收起' : '点击查看';
+      });
+    });
 
     node.querySelector('#again').addEventListener('click', function () {
       var sp = Spreads.byId(rec.spreadId) || Spreads.presets()[2];
@@ -491,15 +688,10 @@
       var lines = [rec.question || rec.spreadName, ''];
       rec.slots.forEach(function (s) {
         var c = CARD_BY_ID[s.cardId];
-        lines.push((s.label ? s.label + '：' : '') + c.name + (s.reversed ? '（逆位）' : '') +
+        lines.push((s.label ? s.label + '：' : '') + c.name + '（' + (s.reversed ? '逆位' : '正位') + '）' +
           '　' + c.kw.join(' / '));
       });
-      var txt = lines.join('\n');
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(txt).then(function () { toast('已复制'); });
-      } else {
-        toast('当前浏览器不支持复制');
-      }
+      copyText(lines.join('\n'));
     });
     return node;
   }
@@ -510,6 +702,65 @@
     return rec.slots.slice(0, 3).map(function (s) {
       var c = CARD_BY_ID[s.cardId];
       return Face.mini(c, { skin: skin, reversed: s.reversed });
+    }).join('');
+  }
+
+  function recRow(r) {
+    var d = new Date(r.ts);
+    return '<button class="rec" data-id="' + r.id + '">' +
+      '<span class="rec__date"><span class="rec__d">' + d.getDate() + '</span>' +
+      '<span class="rec__w">' + WD[d.getDay()] + '</span></span>' +
+      '<span class="rec__main"><span class="rec__q">' + esc(r.question || '未填写问题') + '</span>' +
+      '<span class="rec__s">' + esc(r.spreadName) + ' · ' + r.slots.length + ' 张</span></span>' +
+      '<span class="rec__thumb">' + recThumbs(r) + '</span>' +
+      '</button>';
+  }
+
+  function foldHTML(kind, title, count, inner, open) {
+    return '<section class="fold fold--' + kind + (open ? ' is-open' : '') + '">' +
+      '<button class="fold__head" type="button" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+        '<span class="fold__chev">' + icon('chevron') + '</span>' +
+        '<span class="fold__title">' + title + '</span>' +
+        '<span class="fold__count">' + count + ' 条</span>' +
+      '</button>' +
+      '<div class="fold__panel"><div class="fold__inner">' + inner + '</div></div>' +
+      '</section>';
+  }
+
+  /* 记录层级：年 → 月 → 周（每月按 1–7、8–14… 分周）
+     默认只展开最新的一组；搜索时全部展开 */
+  function recordsTree(list, allOpen) {
+    var years = [];
+    list.slice().sort(function (a, b) { return b.ts - a.ts; }).forEach(function (r) {
+      var d = new Date(r.ts);
+      var y = d.getFullYear(), m = d.getMonth() + 1, w = Math.ceil(d.getDate() / 7);
+      var Y = years.filter(function (x) { return x.y === y; })[0];
+      if (!Y) { Y = { y: y, n: 0, months: [] }; years.push(Y); }
+      Y.n++;
+      var M = Y.months.filter(function (x) { return x.m === m; })[0];
+      if (!M) { M = { m: m, n: 0, weeks: [] }; Y.months.push(M); }
+      M.n++;
+      var W = M.weeks.filter(function (x) { return x.w === w; })[0];
+      if (!W) { W = { w: w, n: 0, rows: [] }; M.weeks.push(W); }
+      W.n++;
+      W.rows.push(r);
+    });
+    var latest = true;
+    return years.map(function (Y) {
+      var yOpen = allOpen || latest;
+      var months = Y.months.map(function (M) {
+        var mOpen = allOpen || latest;
+        var last = new Date(Y.y, M.m, 0).getDate();
+        var weeks = M.weeks.map(function (W) {
+          var wOpen = allOpen || latest;
+          var html = foldHTML('week', '第 ' + W.w + ' 周 · ' + ((W.w - 1) * 7 + 1) + '–' + Math.min(W.w * 7, last) + ' 日',
+            W.n, W.rows.map(recRow).join(''), wOpen);
+          latest = false;
+          return html;
+        }).join('');
+        return foldHTML('month', M.m + ' 月', M.n, weeks, mOpen);
+      }).join('');
+      return foldHTML('year', Y.y + ' 年', Y.n, months, yOpen);
     }).join('');
   }
 
@@ -554,45 +805,74 @@
           '<p>' + (kw ? '没有找到相关记录' : '还没有记录，抽第一张牌') + '</p></div>';
         return;
       }
-      var html = '';
-      var lastMonth = '';
-      all.forEach(function (r) {
-        var d = new Date(r.ts);
-        var m = d.getFullYear() + '年' + (d.getMonth() + 1) + '月';
-        if (m !== lastMonth) {
-          html += '<div class="grouphead">' + m + '</div>';
-          lastMonth = m;
-        }
-        html += '<button class="rec" data-id="' + r.id + '">' +
-          '<span class="rec__date"><span class="rec__d">' + d.getDate() + '</span>' +
-          '<span class="rec__w">' + WD[d.getDay()] + '</span></span>' +
-          '<span class="rec__main"><span class="rec__q">' + esc(r.question || '未填写问题') + '</span>' +
-          '<span class="rec__s">' + esc(r.spreadName) + ' · ' + r.slots.length + ' 张</span></span>' +
-          '<span class="rec__thumb">' + recThumbs(r) + '</span>' +
-          '</button>';
-      });
+      var html = recordsTree(all, !!kw);
       listWrap.innerHTML = html;
-
-      var pressTimer = null;
-      listWrap.querySelectorAll('.rec').forEach(function (b) {
-        b.addEventListener('click', function () {
-          var rec = Store.getRecord(b.dataset.id);
-          if (rec) push(screenResult(rec));
-        });
-        b.addEventListener('pointerdown', function () {
-          pressTimer = setTimeout(function () {
-            if (confirm('删除这条记录？')) {
-              Store.removeRecord(b.dataset.id);
-              render(node.querySelector('#kw').value.trim());
-              toast('已删除');
-            }
-          }, 650);
-        });
-        ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) {
-          b.addEventListener(ev, function () { clearTimeout(pressTimer); });
-        });
-      });
     }
+
+    /* 折叠 / 展开、点开记录都走事件委托，重绘后无需重新绑定 */
+    var pressTimer = null;
+    var pressed = null;
+    function clearPress() {
+      clearTimeout(pressTimer);
+      pressTimer = null;
+      if (pressed) { pressed.classList.remove('is-pressing'); pressed = null; }
+    }
+    listWrap.addEventListener('click', function (e) {
+      var head = e.target.closest('.fold__head');
+      if (head) {
+        var fold = head.parentNode;
+        var open = !fold.classList.contains('is-open');
+        fold.classList.toggle('is-open', open);
+        head.setAttribute('aria-expanded', open ? 'true' : 'false');
+        return;
+      }
+      var row = e.target.closest('.rec');
+      if (!row) return;
+      if (row.dataset.skipClick) { delete row.dataset.skipClick; return; }
+      var rec = Store.getRecord(row.dataset.id);
+      if (rec) push(screenResult(rec));
+    });
+
+    /* 长按删除：先给按压反馈，再弹出确认弹窗 */
+    var pressStart = null;
+    listWrap.addEventListener('pointerdown', function (e) {
+      var row = e.target.closest('.rec');
+      if (!row) return;
+      clearPress();
+      pressed = row;
+      pressStart = { x: e.clientX, y: e.clientY };
+      row.classList.add('is-pressing');
+      pressTimer = setTimeout(function () {
+        var r = row;
+        clearPress();
+        r.dataset.skipClick = '1';
+        var rec = Store.getRecord(r.dataset.id);
+        if (!rec) return;
+        confirmDialog({
+          title: '删除这条记录？',
+          desc: (rec.question || '未填写问题') + '\n' + fmt(rec.ts) + ' · ' + rec.spreadName + ' · ' + rec.slots.length + ' 张',
+          okText: '删除',
+          onOk: function () {
+            Store.removeRecord(rec.id);
+            render(node.querySelector('#kw').value.trim());
+            toast('已删除');
+          }
+        });
+      }, 650);
+    });
+    listWrap.addEventListener('pointermove', function (e) {
+      if (!pressStart) return;
+      if (Math.abs(e.clientX - pressStart.x) > 10 || Math.abs(e.clientY - pressStart.y) > 10) clearPress();
+    });
+    ['pointerup', 'pointercancel'].forEach(function (ev) {
+      listWrap.addEventListener(ev, clearPress);
+    });
+    listWrap.addEventListener('pointerout', function (e) {
+      if (pressed && e.relatedTarget && !pressed.contains(e.relatedTarget)) clearPress();
+    });
+    listWrap.addEventListener('contextmenu', function (e) {
+      if (e.target.closest('.rec')) e.preventDefault();
+    });
 
     render('');
     node.querySelector('#find').addEventListener('click', function () {
@@ -866,7 +1146,7 @@
       '<div class="screen__body">' +
         '<div class="dict__detail">' +
           '<div class="dict__big">' +
-            Face.flip(c, { cw: 40, skin: Store.settings().skin, up: true }) +
+            Face.flip(c, { cw: 40, skin: Store.settings().skin, up: true, tag: false }) +
           '</div>' +
           '<div class="sheet__name">' + c.name + '</div>' +
           '<div class="sheet__kw">' + c.kw.map(function (k) { return '<span>' + k + '</span>'; }).join('') + '</div>' +
@@ -931,7 +1211,6 @@
     function editSlot(i) {
       var p = layout[i];
       openSheet(
-        '<div class="sheet__grab"></div>' +
         '<div class="sheet__title">牌位 ' + (i + 1) + '</div>' +
         '<div style="margin-top:14px"><label class="field"><input id="sl" type="text" maxlength="8" placeholder="名称，如 过去" value="' + esc(p.label || '') + '"></label></div>' +
         '<div style="margin-top:10px"><label class="field"><input id="sm" type="text" maxlength="16" placeholder="含义，如 影响与起因" value="' + esc(p.meaning || '') + '"></label></div>' +
@@ -980,7 +1259,7 @@
 
     node.querySelector('#rename').addEventListener('click', function () {
       openSheet(
-        '<div class="sheet__grab"></div><div class="sheet__title">牌阵名称</div>' +
+        '<div class="sheet__title">牌阵名称</div>' +
         '<div style="margin-top:14px"><label class="field"><input id="sn" type="text" maxlength="12" value="' + esc(sp.name) + '"></label></div>' +
         '<div style="margin-top:18px"><button class="btn-solid" id="ok" style="height:44px">完成</button></div>'
       );
@@ -1031,7 +1310,7 @@
           '</svg>' +
         '</div>' +
         '<div class="splash__card">' +
-          Face.flip(star, { cw: 36, skin: 'symbol' }) +
+          Face.flip(star, { cw: 36, skin: 'symbol', tag: false }) +
         '</div>' +
         '<div class="splash__name">夜牌</div>' +
         '<div class="splash__orn">' + STAR4 + '</div>' +

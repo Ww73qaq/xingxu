@@ -177,7 +177,13 @@
     return (opts.skin === 'waite') ? waiteHTML(card, opts.cw, opts.reversed) : symbolHTML(card, opts.cw, opts.reversed);
   }
 
-  /* 一张可翻面的牌；opts.up 为真时直接显示正面 */
+  /* 一张可翻面的牌；opts.up 为真时直接显示正面
+     右上角标注正位 / 逆位；opts.tag 为 false 时不标（结果页、词典、开屏已有文字说明） */
+  function flipTag(reversed) {
+    return '<span class="flip__no ' + (reversed ? 'flip__no--rev' : 'flip__no--up') + '">' +
+      (reversed ? '逆位' : '正位') + '</span>';
+  }
+
   function flippable(card, opts) {
     opts = opts || {};
     return '<div class="flip' + (opts.up ? ' is-up' : '') + '" data-id="' + card.id +
@@ -185,7 +191,7 @@
       '<div class="flip__inner">' +
       '<div class="flip__side flip__back">' + backHTML(opts.cw) + '</div>' +
       '<div class="flip__side flip__front">' + front(card, opts) +
-      (opts.reversed ? '<span class="flip__no">逆位</span>' : '') +
+      (opts.tag === false ? '' : flipTag(opts.reversed)) +
       '</div></div></div>';
   }
 
@@ -194,6 +200,7 @@
     mini: miniHTML,
     front: front,
     flip: flippable,
+    tag: flipTag,
     art: artOf
   };
 })();

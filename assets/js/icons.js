@@ -31,7 +31,9 @@
     clock: '<circle cx="12" cy="12" r="8.2"/><path d="M12 7.4V12l3.4 2.2"/>',
     moonstar: '<path d="M14.8 5.2a7.8 7.8 0 1 0 0 13.6 6.4 6.4 0 0 1 0-13.6z"/><path d="M18.4 4.4v3M16.9 5.9h3M19.6 11.4v2.4M18.4 12.6h2.4"/>',
     layer: '<path d="M12 4 20.4 8.6 12 13.2 3.6 8.6z"/><path d="M4.6 12.6 12 16.8l7.4-4.2M4.6 16.4 12 20.6l7.4-4.2"/>',
-    cards: '<rect x="3.6" y="5.6" width="8.2" height="12.8" rx="1.2" transform="rotate(-8 7.7 12)"/><rect x="12.2" y="5.6" width="8.2" height="12.8" rx="1.2" transform="rotate(8 16.3 12)"/>'
+    cards: '<rect x="3.6" y="5.6" width="8.2" height="12.8" rx="1.2" transform="rotate(-8 7.7 12)"/><rect x="12.2" y="5.6" width="8.2" height="12.8" rx="1.2" transform="rotate(8 16.3 12)"/>',
+    eye: '<path d="M2.6 12S6 5.8 12 5.8 21.4 12 21.4 12 18 18.2 12 18.2 2.6 12 2.6 12z"/><circle cx="12" cy="12" r="2.8"/>',
+    eyeOff: '<path d="M3 3l18 18"/><path d="M10.4 6.1A9.9 9.9 0 0 1 12 5.8c6 0 9.4 6.2 9.4 6.2a17 17 0 0 1-2.6 3.3M6.3 8.7A16.6 16.6 0 0 0 2.6 12s3.4 6.2 9.4 6.2a9.6 9.6 0 0 0 3.6-.7"/><path d="M9.9 9.9a2.9 2.9 0 0 0 4.2 4.2"/>'
   };
 
   function svg(name, size) {

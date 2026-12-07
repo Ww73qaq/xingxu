@@ -18,6 +18,10 @@
     try { localStorage.setItem(K + key, JSON.stringify(val)); return true; }
     catch (e) { return false; }
   }
+  function todayKey() {
+    var d = new Date();
+    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  }
 
   var Store = {
     settings: function () {
@@ -66,8 +70,7 @@
     },
 
     daily: function () {
-      var d = new Date();
-      var key = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+      var key = todayKey();
       var saved = read('daily', null);
       if (saved && saved.key === key) return saved;
       var seed = 0;
@@ -83,6 +86,9 @@
       write('daily', rec);
       return rec;
     },
+    /* 今天是否已经摇过签：只影响每日一签的呈现（摇签仪式 or 直接看结果），牌不变 */
+    dailyDrawn: function () { return read('dailyDrawn', null) === todayKey(); },
+    markDailyDrawn: function () { write('dailyDrawn', todayKey()); },
 
     exportAll: function () {
       return {
@@ -102,7 +108,7 @@
       return true;
     },
     clearAll: function () {
-      ['records', 'spreads', 'daily'].forEach(function (k) {
+      ['records', 'spreads', 'daily', 'dailyDrawn'].forEach(function (k) {
         try { localStorage.removeItem(K + k); } catch (e) {}
       });
     }
