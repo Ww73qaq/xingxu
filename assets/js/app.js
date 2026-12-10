@@ -715,7 +715,13 @@
       push(screenDraw(sp, rec.question));
     });
     node.querySelector('#copy').addEventListener('click', function () {
-      var lines = [rec.question || rec.spreadName, ''];
+      var t = new Date(rec.ts);
+      var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+      var when = t.getFullYear() + '年' + (t.getMonth() + 1) + '月' + t.getDate() + '日 ' +
+        p2(t.getHours()) + ':' + p2(t.getMinutes());
+      var lines = [when + ' · ' + rec.spreadName + ' · ' + rec.slots.length + ' 张'];
+      if (rec.question) lines.push(rec.question);
+      lines.push('');
       rec.slots.forEach(function (s) {
         var c = CARD_BY_ID[s.cardId];
         lines.push((s.label ? s.label + '：' : '') + c.name + '（' + (s.reversed ? '逆位' : '正位') + '）' +
